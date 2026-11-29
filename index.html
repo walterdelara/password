@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PASSWORD — 10-Letter Showdown</title>
+    <meta name="description" content="A free, unofficial local word-guessing party game for friends. Customize teams, race the clock and guess ten passwords." />
+    <meta name="author" content="Walter Jake B. De Lara (L A W)" />
+    <meta name="theme-color" content="#14243d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PASSWORD — 10-Letter Showdown" />
+    <meta property="og:description" content="One clue. One guess. Ten letters. A free party game for friends." />
+    <meta property="og:image" content="assets/images/password-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PASSWORD letter tiles and a gold lock on a navy background" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PASSWORD — 10-Letter Showdown" />
+    <meta name="twitter:description" content="A free local word-guessing party game for friends." />
+    <meta name="twitter:image" content="assets/images/password-preview.png" />
+    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 Solid Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Tone.js for synthesized game-show audio effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka (Game Show Display), Space Grotesk (Word Stage) & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/settings.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+</head>
+
+<body class="flex flex-col justify-between min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden">
+
+    <!-- Confetti Overlay for High Scores -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Navigation / Header Bar -->
+    <header id="app-header" class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-1.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-teal-600 flex items-center justify-center shadow-md shadow-teal-600/25 font-black text-white text-xl sm:text-2xl border-b-4 border-teal-800">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h1 class="font-show text-xl sm:text-2xl font-bold tracking-wide uppercase text-slate-900 leading-none">
+                    PASSWORD
+                </h1>
+                <p class="text-[11px] sm:text-xs uppercase tracking-[0.18em] text-teal-700 font-extrabold mt-0.5">
+                    10-Letter Showdown
+                </p>
+            </div>
+        </div>
+
+        <button id="settings-btn" type="button" aria-label="Settings" title="Settings" class="w-12 h-12 rounded-xl flex items-center justify-center text-xl btn-3d"><i class="fa-solid fa-gear"></i></button>
+    </header>
+
+    <!-- Main Content Stage -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-2 sm:py-3 flex flex-col justify-center min-h-0">
+
+        <section id="screen-home" class="home-screen w-full">
+            <div class="home-art" aria-hidden="true"><div class="home-tiles"><span>P</span><span>A</span><span>S</span><span>S</span></div><div class="home-tiles second"><span>W</span><span>O</span><span>R</span><span>D</span></div><div class="home-emblem"><i class="fa-solid fa-lock"></i></div></div>
+            <div class="home-content">
+                <span class="home-kicker"><i class="fa-solid fa-gamepad"></i> LOCAL PARTY GAME</span>
+                <h2 class="font-show">PASSWORD<span>10-Letter Showdown</span></h2>
+                <p>One clue. One guess. Ten letters. Beat the clock together!</p>
+                <div class="home-actions">
+                    <button id="home-play-btn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white font-show font-bold btn-3d"><i class="fa-solid fa-play"></i> Play</button>
+                    <button id="rules-btn" type="button" aria-label="How to play"
+                class="py-2.5 px-3.5 sm:px-4 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-200 text-slate-800 shadow-sm transition flex items-center gap-1.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider btn-3d">
+                <i class="fa-solid fa-circle-question text-orange-500"></i>
+                <span>Rules</span>
+            </button>
+                </div>
+                <div class="home-meta"><span><i class="fa-solid fa-users"></i> 2 players per team</span><span><i class="fa-solid fa-stopwatch"></i> Timed rounds</span></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+         SCREEN 1: MULTI-TEAM TOURNAMENT LOBBY
+    =========================================== -->
+        <section id="screen-setup"
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-7 stage-glow animate-pop max-h-full overflow-y-auto">
+            <div class="lobby-heading">
+                <div class="lobby-navigation"><button id="setup-home-btn" type="button" aria-label="Home menu" title="Home menu" class="nav-icon btn-3d"><i class="fa-solid fa-house" aria-hidden="true"></i></button></div>
+                <div class="lobby-title-row">
+                    <h2 class="font-show font-bold text-slate-900">Build Your Teams!</h2>
+                    <span class="party-badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100 border border-orange-300 text-orange-700 text-xs font-extrabold uppercase tracking-widest"><i class="fa-solid fa-trophy"></i> Party Showdown</span>
+                </div>
+                <p class="text-slate-600 text-sm mt-2 font-medium">Enter each team's name &amp; 2 players. Before each round, we'll <strong class="text-teal-700">ROLL</strong> to see who gives clues and who guesses!</p>
+            </div>
+            <div class="lobby-workspace grid gap-4 min-h-0">
+                <div class="team-pane flex flex-col min-w-0 min-h-0">
+                    <div class="team-toolbar">
+                        <h3 class="text-sm font-extrabold uppercase tracking-widest text-slate-500">Teams &amp; players <span id="team-count" class="team-count"></span></h3>
+                        <button id="add-team-btn" type="button" class="rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm flex items-center justify-center gap-2 btn-3d"><i class="fa-solid fa-plus"></i><span>Add Team</span></button>
+                    </div>
+                    <div id="teams-container" tabindex="0" aria-label="Team list" class="overflow-y-auto"></div>
+                </div>
+<aside class="settings-pane flex flex-col min-w-0">
+<h3 class="text-sm font-extrabold uppercase tracking-widest text-slate-500 mb-3">Match settings</h3>
+<!-- Interactive Button Controls: Round Timer & Clue Mode -->
+            <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 bg-slate-50 p-4 rounded-2xl border-2 border-slate-200/80">
+                <!-- Timer Selection -->
+                <div>
+                    <span
+                        class="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2">
+                        <i class="fa-solid fa-stopwatch text-orange-500"></i>
+                        <span>Round Timer</span>
+                    </span>
+                    <div class="grid grid-cols-3 gap-2" id="timer-options">
+                        <button type="button" data-time="45"
+                            class="time-opt py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-sm hover:border-teal-400 transition btn-3d">45s</button>
+                        <button type="button" data-time="60"
+                            class="time-opt py-2.5 rounded-xl border-2 border-orange-500 bg-orange-500 text-white font-black text-sm shadow-sm transition btn-3d">60s</button>
+                        <button type="button" data-time="90"
+                            class="time-opt py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-sm hover:border-teal-400 transition btn-3d">90s</button>
+                    </div>
+                </div>
+
+                <!-- Clue Mode Selection -->
+                <div>
+                    <span
+                        class="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-500 mb-2">
+                        <i class="fa-solid fa-comments text-teal-600"></i>
+                        <span>Clue Rule</span>
+                    </span>
+                    <div class="grid grid-cols-2 gap-2" id="mode-options">
+                        <button type="button" data-mode="classic"
+                            class="mode-opt py-2.5 px-2 rounded-xl border-2 border-teal-600 bg-teal-600 text-white font-black text-xs sm:text-sm shadow-sm transition btn-3d">1-Word
+                            Clues</button>
+                        <button type="button" data-mode="freestyle"
+                            class="mode-opt py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-xs sm:text-sm hover:border-teal-400 transition btn-3d">Describe
+                            Any</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start CTA -->
+            <button id="start-tournament-btn" type="button"
+                class="w-full py-4 rounded-2xl bg-orange-500 hover:bg-orange-600 border-b-4 border-orange-700 text-white font-show font-bold text-xl sm:text-2xl uppercase tracking-wider shadow-lg shadow-orange-500/25 btn-3d flex items-center justify-center gap-2.5">
+                <i class="fa-solid fa-rocket"></i>
+                <span>Start</span>
+            </button>
+        </aside></div>
+</section>
+
+        <!-- ==========================================
+         SCREEN 2: TEAM ROLE ROLLER & PRIVACY SHIELD
+    =========================================== -->
+        <section id="screen-draw" class="hidden w-full text-center" aria-labelledby="draw-title">
+            <div class="draw-heading"><span class="draw-kicker">TOURNAMENT • TEAM DRAW</span><h2 id="draw-title" class="font-show">Who goes first?</h2><p id="draw-status" role="status">Get ready for the team rumble!</p></div>
+            <div class="draw-stage" aria-hidden="true"><div class="draw-speedlines"></div><div class="draw-pointer">▼</div><div class="draw-window"><div id="draw-reel"></div></div></div>
+            <div id="draw-countdown" class="draw-countdown" aria-hidden="true">3</div><div class="draw-meter" aria-hidden="true"><div id="draw-meter-fill"></div></div>
+            <div class="draw-order-panel" hidden><div class="draw-order-heading"><h3>Turn order</h3><span>First to last</span></div><div id="draw-order" class="draw-order" aria-label="Tournament turn order" tabindex="0"></div></div>
+            <div class="draw-actions"><button id="draw-back" class="btn-3d bg-slate-100 text-slate-800 font-bold px-5 py-3 rounded-xl" type="button"><i class="fa-solid fa-pen-to-square"></i> Edit Team</button><button id="draw-continue" class="btn-3d bg-teal-600 text-white font-bold px-5 py-3 rounded-xl" type="button" disabled>Drawing teams…</button></div>
+        </section>
+
+        <section id="screen-roll"
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 text-center stage-glow animate-pop">
+            <!-- Team Progress Pill -->
+            <div class="flex items-center justify-between mb-4">
+                <button id="back-to-setup-btn" type="button"
+                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition btn-3d flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Edit Team</span>
+                </button>
+                <span id="roll-team-progress"
+                    class="px-4 py-1.5 rounded-full bg-teal-100 border border-teal-300 text-teal-800 text-xs sm:text-sm font-extrabold uppercase tracking-widest">
+                    Team 1 of 2
+                </span>
+            </div>
+
+            <!-- Active Team Banner -->
+            <div class="mb-5">
+                <span class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] text-slate-500">Up Next On
+                    Stage</span>
+                <h2 id="roll-team-title" class="font-show text-4xl sm:text-5xl font-bold text-teal-700 mt-1">
+                    Team Alpha
+                </h2>
+            </div>
+
+            <!-- Role Assignment Cards (Animated during Roll) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <!-- Clue-Giver Slot -->
+                <div id="slot-giver"
+                    class="bg-orange-50 border-2 border-orange-300 rounded-2xl p-5 flex flex-col items-center justify-center transition-all">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-orange-500 text-white text-xs font-extrabold uppercase tracking-wider mb-2.5">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Clue-Giver (Holds Screen)</span>
+                    </span>
+                    <div id="rolled-giver-name"
+                        class="font-show text-2xl sm:text-3xl font-bold text-slate-900 tracking-wide">
+                        ???
+                    </div>
+                </div>
+
+                <!-- Guesser Slot -->
+                <div id="slot-guesser"
+                    class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 flex flex-col items-center justify-center transition-all">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sky-600 text-white text-xs font-extrabold uppercase tracking-wider mb-2.5">
+                        <i class="fa-solid fa-eye-slash"></i>
+                        <span>Guesser (No Peeking!)</span>
+                    </span>
+                    <div id="rolled-guesser-name"
+                        class="font-show text-2xl sm:text-3xl font-bold text-slate-900 tracking-wide">
+                        ???
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1: Roll Button -->
+            <div id="roll-action-area">
+                <button id="roll-roles-btn" type="button"
+                    class="w-full py-4 rounded-2xl bg-teal-600 hover:bg-teal-700 border-b-4 border-teal-800 text-white font-show font-bold text-xl sm:text-2xl uppercase tracking-wider shadow-lg shadow-teal-600/25 btn-3d flex items-center justify-center gap-3">
+                    <i id="roll-dice-icon" class="fa-solid fa-dice text-2xl sm:text-3xl"></i>
+                    <span>Roll Roles</span>
+                </button>
+            </div>
+
+            <!-- Step 2: Ready & Reveal Words (Shown after roll completes) -->
+            <div id="ready-action-area" class="hidden space-y-3">
+                <div
+                    class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-800 text-sm sm:text-base font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                    <span>Hand the device to <strong id="hand-to-giver-label"
+                            class="text-orange-600 underline">Player</strong>! Make sure the Guesser looks away!</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <button id="reroll-roles-btn" type="button"
+                        class="col-span-1 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-extrabold text-sm sm:text-base uppercase tracking-wider btn-3d flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-dice"></i>
+                        <span>Re-Roll</span>
+                    </button>
+                    <button id="start-round-btn" type="button"
+                        class="col-span-2 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 border-b-4 border-emerald-800 text-white font-show font-bold text-lg sm:text-2xl uppercase tracking-wider shadow-lg shadow-emerald-600/25 btn-3d flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Start Round</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+         SCREEN 3: ACTIVE GAMEPLAY STAGE (FIT TO VIEWPORT)
+    =========================================== -->
+        <section id="screen-game"
+            class="hidden w-full h-full flex flex-col justify-between gap-2.5 sm:gap-3.5 animate-pop min-h-0">
+
+            <!-- Top HUD & Timer Bar -->
+            <div class="shrink-0 flex flex-col gap-2">
+                <div
+                    class="bg-white border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-3 shadow-sm">
+                    <!-- Active Team & Rolled Roles Badge -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+                        <span id="hud-team-badge"
+                            class="w-fit px-3 py-1 rounded-lg bg-teal-600 text-white font-show text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
+                            Team 1
+                        </span>
+                        <div
+                            class="flex items-center gap-1.5 text-xs sm:text-base font-extrabold text-orange-600 truncate">
+                            <i class="fa-solid fa-eye"></i>
+                            <span id="hud-giver" class="truncate">Player 1</span>
+                            <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
+                            <span class="text-sky-700 truncate" id="hud-guesser">Player 2</span>
+                        </div>
+                    </div>
+
+                    <!-- Central Countdown Clock -->
+                    <div id="timer-box"
+                        class="flex items-center gap-2 px-4 sm:px-5 py-1.5 rounded-xl bg-slate-900 border-2 border-slate-800 shrink-0">
+                        <i class="fa-solid fa-stopwatch text-orange-400 text-base sm:text-lg hidden sm:inline"></i>
+                        <span id="timer-display"
+                            class="font-display text-2xl sm:text-4xl font-black text-white tabular-nums leading-none">60</span>
+                    </div>
+
+                    <!-- Score Counter & End Button -->
+                    <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                        <div class="text-right">
+                            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-500 font-extrabold">
+                                Solved</div>
+                            <div class="font-display text-2xl sm:text-3xl font-black text-emerald-600 leading-none">
+                                <span id="score-display">0</span><span
+                                    class="text-slate-400 text-base sm:text-lg">/10</span>
+                            </div>
+                        </div>
+                        <button id="end-early-btn" type="button" title="Finish Turn Early"
+                            class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition btn-3d flex items-center gap-1.5">
+                            <i class="fa-solid fa-stop"></i>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar for Timer -->
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300/60">
+                    <div id="timer-bar" class="h-full bg-teal-500 transition-all duration-300" style="width: 100%;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Arena: Secret Word Card + Action Controls (Responsive Desktop 12-Col Grid) -->
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch min-h-0">
+
+                <!-- Main Word Card Display -->
+                <div id="word-stage-card"
+                    class="lg:col-span-8 relative bg-white border-2 border-teal-500 rounded-3xl p-5 sm:p-8 text-center word-card-glow flex flex-col items-center justify-center min-h-[175px] sm:min-h-[210px]">
+                    <!-- Current Letter Pill -->
+                    <div
+                        class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-teal-50 border-2 border-teal-300 mb-3 sm:mb-4">
+                        <span class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-teal-800">Starts
+                            With</span>
+                        <span id="active-letter-badge"
+                            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-600 text-white font-display font-black text-xl sm:text-2xl flex items-center justify-center shadow-sm">
+                            A
+                        </span>
+                    </div>
+
+                    <!-- Secret Target Word -->
+                    <div id="active-word-display"
+                        class="font-display secret-word-fluid font-black text-slate-900 uppercase break-words max-w-full">
+                        APPLE
+                    </div>
+
+                    <!-- Interactive Hint Button -->
+                    <div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2">
+                        <button id="hint-toggle-btn" type="button"
+                            class="px-4 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition btn-3d flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                            <span>Hint</span>
+                        </button>
+                        <span id="hint-text"
+                            class="hidden text-xs sm:text-base text-orange-800 font-extrabold bg-orange-100 border border-orange-300 px-4 py-1 rounded-full">
+                            Clue idea: "Fruit"
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: CORRECT, PASS, FOUL (Stacked on Desktop Right, Row on Mobile) -->
+                <div class="lg:col-span-4 grid grid-cols-12 lg:grid-cols-1 gap-2.5 sm:gap-3">
+                    <!-- CORRECT Button -->
+                    <button id="btn-correct" type="button"
+                        class="col-span-5 lg:col-span-1 order-2 lg:order-1 py-3.5 sm:py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 border-b-4 border-emerald-800 text-white font-show font-bold text-lg sm:text-2xl uppercase tracking-wider shadow-md btn-3d flex flex-col items-center justify-center">
+                        <span class="flex items-center gap-2"><span>CORRECT</span> <i
+                                class="fa-solid fa-check"></i></span>
+                        <span class="font-sans text-[11px] sm:text-xs font-bold opacity-90 normal-case">Guesser got it!
+                            (Space)</span>
+                    </button>
+
+                    <!-- PASS Button -->
+                    <button id="btn-pass" type="button"
+                        class="col-span-5 lg:col-span-1 order-1 lg:order-2 py-3.5 sm:py-4 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 border-b-4 border-amber-600 text-slate-950 font-show font-bold text-lg sm:text-2xl uppercase tracking-wider shadow-md btn-3d flex flex-col items-center justify-center">
+                        <span class="flex items-center gap-2"><span>PASS</span> <i
+                                class="fa-solid fa-forward-step"></i></span>
+                        <span class="font-sans text-[11px] sm:text-xs font-bold opacity-80 normal-case">Skip & cycle
+                            back (→)</span>
+                    </button>
+
+                    <!-- FOUL / ILLEGAL CLUE Button -->
+                    <button id="btn-foul" type="button" title="Foul: Said the word or illegal clue (skips letter)"
+                        class="col-span-2 lg:col-span-1 order-3 py-3 px-3 rounded-2xl bg-rose-100 hover:bg-rose-200 border-2 border-b-4 border-rose-400 text-rose-700 font-extrabold text-xs sm:text-sm uppercase tracking-wider btn-3d flex flex-col lg:flex-row items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-ban text-base sm:text-lg"></i>
+                        <span>Foul</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Bottom 10-Letter Randomized Rack (Always Visible & High-Contrast) -->
+            <div class="shrink-0 bg-white border-2 border-slate-300 rounded-3xl p-3 sm:p-4 stage-glow">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span
+                        class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-teal-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-grip text-teal-600"></i>
+                        <span>10-Letter Board <span class="hidden sm:inline text-slate-500 font-bold normal-case">(Click
+                                any letter to jump)</span></span>
+                    </span>
+                    <div class="flex items-center gap-3 sm:gap-4 text-xs font-extrabold text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600"></span>
+                            Now</span>
+                        <span class="flex items-center gap-1.5"><span
+                                class="w-3 h-3 rounded-full bg-emerald-500"></span> Done</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            Pass</span>
+                    </div>
+                </div>
+
+                <!-- 10 Letter Tiles Grid -->
+                <div id="letter-rack" class="grid grid-cols-5 sm:grid-cols-10 gap-2 sm:gap-2.5">
+                    <!-- Dynamically populated with 10 letter tiles -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==========================================
+         SCREEN 4: SINGLE TEAM TURN SUMMARY
+    =========================================== -->
+        <section id="screen-turn-summary"
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 stage-glow animate-pop max-h-full overflow-y-auto">
+            <div class="text-center mb-5">
+                <div id="turn-badge-icon"
+                    class="w-16 h-16 mx-auto rounded-2xl bg-teal-100 border-2 border-teal-300 text-teal-700 text-3xl flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-stopwatch"></i>
+                </div>
+                <span id="turn-team-pill"
+                    class="inline-block px-3.5 py-1 rounded-full bg-orange-100 border border-orange-300 text-orange-800 text-xs sm:text-sm font-extrabold uppercase tracking-widest mb-1">
+                    Team 1 Finished!
+                </span>
+                <h2 id="turn-headline" class="font-show text-3xl sm:text-5xl font-bold text-slate-900">Round Complete!
+                </h2>
+                <div class="mt-3 flex flex-wrap items-center justify-center gap-3 text-sm sm:text-base">
+                    <span
+                        class="px-4 py-1.5 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-800 font-extrabold">
+                        Score: <span id="turn-score-val" class="text-lg sm:text-xl">0 / 10</span>
+                    </span>
+                    <span class="px-4 py-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 text-sky-800 font-extrabold">
+                        Time Used: <span id="turn-time-val" class="text-lg sm:text-xl">0.0s</span>
+                    </span>
+                </div>
+                <p
+                    class="text-xs sm:text-sm text-slate-600 mt-2.5 flex items-center justify-center gap-1.5 font-semibold">
+                    <i class="fa-solid fa-eye text-orange-600"></i>
+                    <strong id="turn-giver-name" class="text-orange-700">Player 1</strong>
+                    <span>gave clues to</span>
+                    <i class="fa-solid fa-eye-slash text-sky-600"></i>
+                    <strong id="turn-guesser-name" class="text-sky-700">Player 2</strong>
+                </p>
+            </div>
+
+            <!-- Full 10-Word Reveal List -->
+            <div
+                class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 sm:p-4 mb-6 max-h-[280px] overflow-y-auto">
+                <div class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2.5 px-1">
+                    Secret Words Reveal
+                </div>
+                <div id="turn-word-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Next Team or Final Standings CTA -->
+            <div class="result-actions">
+            <button type="button" data-go-home class="return-home-btn py-3 px-4 rounded-xl bg-slate-100 border border-slate-300 font-bold text-slate-700 btn-3d"><i class="fa-solid fa-house"></i> Home</button>
+            <button id="next-step-btn" type="button"
+                class="w-full py-4 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 border-b-4 border-teal-800 text-white font-show font-bold text-lg sm:text-2xl uppercase tracking-wider shadow-lg shadow-teal-600/25 btn-3d flex items-center justify-center gap-2">
+                <span>Next Team</span>
+            </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+         SCREEN 5: FINAL TOURNAMENT LEADERBOARD
+    =========================================== -->
+        <section id="screen-leaderboard"
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-orange-400 rounded-3xl p-6 sm:p-8 stage-glow animate-pop max-h-full overflow-y-auto">
+            <div class="text-center mb-6">
+                <div
+                    class="w-16 h-16 mx-auto rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-slate-950 text-3xl flex items-center justify-center mb-3 shadow-md">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <span
+                    class="inline-block px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs sm:text-sm font-extrabold uppercase tracking-widest mb-1">
+                    Final Standings
+                </span>
+                <h2 id="winner-headline" class="font-show text-3xl sm:text-5xl font-bold text-slate-900">
+                    Team Alpha Wins!
+                </h2>
+                <p id="tiebreaker-note" class="text-xs sm:text-sm text-slate-600 mt-1.5 font-semibold">
+                    Ranked by highest score • Fastest time breaks ties!
+                </p>
+            </div>
+
+            <!-- Ranked Teams Podium List -->
+            <div id="leaderboard-list" class="space-y-3 mb-7">
+                <!-- Populated dynamically sorted by score DESC, then elapsedTime ASC -->
+            </div>
+
+            <!-- Tournament Replay Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="play-again-same-teams-btn" type="button"
+                    class="py-4 px-4 rounded-2xl bg-orange-500 hover:bg-orange-600 border-b-4 border-orange-700 text-white font-black text-sm sm:text-base uppercase tracking-wider shadow-md btn-3d flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-dice"></i>
+                    <span>New Match</span>
+                </button>
+                <button id="back-to-lobby-btn" type="button"
+                    class="py-4 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-extrabold text-sm sm:text-base uppercase tracking-wider btn-3d flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Edit Team</span>
+                </button>
+            <button type="button" data-go-home class="return-home-btn py-3 px-4 rounded-xl bg-slate-100 border border-slate-300 font-bold text-slate-700 btn-3d"><i class="fa-solid fa-house"></i> Home</button>
+            </div>
+        </section>
+
+    </main>
+
+
+
+    <dialog id="settings-modal" class="app-dialog settings-dialog" aria-labelledby="settings-title">
+      <div class="settings-heading"><h2 id="settings-title" class="font-show"><i class="fa-solid fa-gear"></i> Settings</h2><button id="close-settings-btn" type="button" aria-label="Close settings" class="nav-icon btn-3d"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="settings-scroll">
+        <h3 class="settings-caption">Game preferences</h3>
+        <div class="settings-row"><i class="fa-solid fa-volume-high settings-symbol"></i><div class="settings-copy"><strong>Sound effects</strong><p>Game and timer audio</p></div><button id="sound-toggle" type="button" aria-label="Toggle sound effects" class="settings-control btn-3d"><i id="sound-icon" class="fa-solid fa-volume-high"></i> <span id="sound-label">SFX On</span></button></div>
+        <div class="settings-row"><i class="fa-solid fa-expand settings-symbol"></i><div class="settings-copy"><strong>Fullscreen</strong><p>Immersive display</p></div><button id="fullscreen-btn" type="button" class="settings-control btn-3d"><span>Enter</span></button></div>
+        <p id="fullscreen-status" role="status" class="text-sm text-slate-500"></p>
+        <h3 class="settings-caption">About game</h3>
+        <div class="about-game"><div class="about-lock"><i class="fa-solid fa-lock"></i></div><div><strong>PASSWORD</strong><p>10-Letter Showdown</p><p>A free, unofficial party game made for friends, inspired by the American TV game show Password (1961).</p><p class="creator-credit">Created by Walter Jake B. De Lara ( L A W )</p></div></div>
+        <a class="profile-link" href="https://iamlaw.vercel.app" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-circle-user settings-symbol"></i><span><strong>Developer profile</strong><small>iamlaw.vercel.app</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+      </div>
+      <button id="settings-done-btn" type="button" class="w-full bg-teal-600 text-white rounded-xl font-bold btn-3d">Done</button>
+    </dialog>
+    <!-- ==========================================
+       MODAL: HOW TO PLAY RULES
+  =========================================== -->
+    <div id="rules-modal"
+        class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-slate-200 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-teal-600"></i>
+                    <span>How to Play</span>
+                </h3>
+                <button id="close-rules-btn" type="button" aria-label="Close rules"
+                    class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black btn-3d">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <ol class="space-y-3 text-sm text-slate-700 leading-relaxed list-decimal list-inside">
+                <li><strong class="text-orange-600">Create Teams:</strong> Add one or more teams, each with a team name
+                    and 2 players.</li>
+                <li><strong class="text-teal-700">Roll for Roles:</strong> Before each team's turn, tap
+                    <strong>Roll</strong> to randomly assign who is the <strong>Clue-Giver</strong> (sees screen) and
+                    who is the <strong>Guesser</strong> (looks away).</li>
+                <li><strong class="text-sky-700">10 Random Letters:</strong> Clear as many of the 10 letter-words as
+                    possible before time runs out. Use <strong>PASS</strong> to skip and come back later!</li>
+                <li><strong class="text-emerald-700">Tie-Breaker Rule:</strong> Highest score wins! If teams tie (such
+                    as both getting 10/10), the team that finished in the <strong>fastest time</strong> takes the crown!
+                </li>
+            </ol>
+            <button id="got-it-rules-btn" type="button"
+                class="mt-6 w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 border-b-4 border-teal-800 text-white font-black uppercase tracking-wider text-sm btn-3d">
+                Got It
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+       GAME LOGIC & WORD DICTIONARY
+  =========================================== -->
+    <dialog id="team-style-dialog" class="app-dialog team-style-dialog rounded-2xl bg-white text-slate-900" aria-labelledby="style-title">
+      <div class="style-header"><h2 id="style-title" class="font-show text-2xl">Customize Team</h2><button id="team-style-close" class="nav-icon rounded-xl" aria-label="Close" type="button"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="style-workspace">
+        <aside class="style-sidebar">
+          <div id="team-style-preview" class="team-custom-mark" aria-label="Team preview"></div>
+          <nav class="style-tabs" aria-label="Customization sections">
+            <button type="button" data-pane="colors" title="Team color" aria-label="Team color" aria-pressed="true"><i class="fa-solid fa-palette"></i></button>
+            <button type="button" data-pane="avatars" title="Team avatar" aria-label="Team avatar" aria-pressed="false"><i class="fa-solid fa-icons"></i></button>
+          </nav>
+        </aside>
+        <div class="style-content">
+          <section id="style-colors-pane"><div class="style-section-heading"><h3>Team color</h3><span>50 presets</span></div><p class="style-help">Locked colors are used by other teams.</p><div id="team-color-options" class="style-colors"></div>
+          <div id="style-mixer" hidden><h4>Custom color</h4><div class="style-mixer-row"><input type="color" id="style-native-color" aria-label="Custom color picker"><input id="style-hex" maxlength="7" aria-label="Hex color" placeholder="#0F766E" spellcheck="false"><button type="button" id="style-apply-color">Apply</button></div></div><p id="style-color-error" role="status" class="style-error"></p></section>
+          <section id="style-avatars-pane" hidden><div class="style-section-heading"><h3>Team avatar</h3></div><nav id="style-categories" aria-label="Avatar categories"></nav><div id="team-icon-options" class="style-icon-grid"></div></section>
+        </div>
+      </div>
+      <button id="team-style-save" type="button" class="w-full bg-teal-600 text-white rounded-xl font-bold py-3">Save</button>
+    </dialog>
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
