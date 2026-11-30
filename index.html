@@ -551,10 +551,12 @@
 
         <section data-settings-panel="about" class="about-section" aria-labelledby="about-title">
           <h3 id="about-title" class="settings-caption">About the game</h3>
-          <div class="about-game"><div class="about-lock" aria-hidden="true"><i class="fa-solid fa-lock"></i></div><div><strong>PASSWORD</strong><p class="about-subtitle">10-Letter Showdown</p></div></div>
-          <p class="about-description">A free, unofficial word-guessing party game built for friends, teamwork and friendly competition. Pair up, give clues and guess as many of the ten passwords as you can before time runs out. The highest score wins, with speed breaking ties.</p>
-          <p class="about-description about-inspiration">Inspired by the American television game show Password (1961). This independent project is not affiliated with the original show.</p>
-          <div class="settings-meta"><span>Version</span><strong>2.0.0</strong></div><div class="settings-meta"><span>Platform</span><strong>Web application</strong></div><button type="button" class="settings-link" data-info="news"><i class="fa-solid fa-star settings-symbol" aria-hidden="true"></i><span><strong>What’s new</strong><small>Latest game improvements</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <div class="about-hero"><div class="about-hero-lock" aria-hidden="true"><i class="fa-solid fa-lock"></i></div><strong class="font-show">PASSWORD</strong><span>10-LETTER SHOWDOWN</span><span class="about-version">Version 2.0.0 · Stable</span><small>Think Fast. Work Together. Win.</small></div>
+          <h4 class="about-label">About PASSWORD</h4><p class="about-description">PASSWORD is a free word-guessing party game that brings people together through teamwork, creativity and friendly competition. Give clever clues, guess secret passwords and challenge your friends in a race against time.</p>
+          <div class="about-features"><div><i class="fa-solid fa-users" aria-hidden="true"></i><span>Local multiplayer</span></div><div><i class="fa-solid fa-eye" aria-hidden="true"></i><span>Live spectators</span></div><div><i class="fa-solid fa-wifi" aria-hidden="true"></i><span>Offline local play</span></div><div><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span>Free to play</span></div></div><p class="about-description">Offline local play is available after the first successful online load. Live spectator connections require internet access.</p>
+          <h4 class="about-label">Application information</h4><div class="settings-meta"><span>Version</span><strong>2.0.0</strong></div><div class="settings-meta"><span>Release type</span><strong>Stable</strong></div><div class="settings-meta"><span>Release date</span><strong>November 30, 2026</strong></div><div class="settings-meta"><span>Platform</span><strong>Progressive Web App</strong></div><div class="settings-meta"><span>Account required</span><strong>No</strong></div><div class="settings-meta"><span>Price</span><strong>Free</strong></div>
+          <div class="about-inspiration-card"><h4><i class="fa-solid fa-tv" aria-hidden="true"></i> Game inspiration</h4><p>Inspired by the classic television game show Password (1961). This independent, unofficial project is not affiliated with or endorsed by the original show or its rights holders.</p></div>
+          <button type="button" class="settings-link" data-info="news"><i class="fa-solid fa-star settings-symbol" aria-hidden="true"></i><span><strong>What’s new</strong><small>Latest game improvements</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
         </section>
         <section data-settings-panel="privacy" class="settings-group"><h3 class="settings-caption">Privacy &amp; legal</h3><button type="button" class="settings-link" data-info="privacy"><i class="fa-solid fa-shield-halved settings-symbol" aria-hidden="true"></i><span><strong>Privacy policy</strong><small>How your information is handled</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="terms"><i class="fa-solid fa-file-lines settings-symbol" aria-hidden="true"></i><span><strong>Terms of use</strong><small>Guidelines for playing</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="credits"><i class="fa-solid fa-circle-info settings-symbol" aria-hidden="true"></i><span><strong>Disclaimer &amp; credits</strong><small>Inspiration and third-party libraries</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
         <section data-settings-panel="help" class="settings-group"><h3 class="settings-caption">Help &amp; support</h3><button id="settings-rules-btn" type="button" class="settings-link"><i class="fa-solid fa-book-open settings-symbol"></i><span><strong>How to play</strong><small>Game rules and mechanics</small></span><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="settings-link" data-info="guide"><i class="fa-solid fa-link settings-symbol" aria-hidden="true"></i><span><strong>Spectator connection guide</strong><small>Pairing and troubleshooting</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><div class="settings-row feedback-row"><i class="fa-solid fa-comment-dots settings-symbol" aria-hidden="true"></i><div class="settings-copy"><strong>Feedback &amp; bug reports</strong><p>Contact the developer on social media</p></div><div class="social-links"><a href="https://www.facebook.com/walterjake.delara.54" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook" aria-hidden="true"></i></a><a href="https://www.instagram.com/l.a.wltr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a><a href="https://discord.com/users/1340411241549533284" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord" aria-hidden="true"></i></a></div></div></section>
@@ -583,33 +585,63 @@
   =========================================== -->
     <div id="rules-modal"
         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white border-2 border-slate-200 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-pop">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-xl font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
-                    <i class="fa-solid fa-book-open text-teal-600"></i>
-                    <span>How to Play</span>
+        <div class="rules-guide bg-white border-2 border-slate-200 rounded-3xl w-full shadow-2xl animate-pop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+            <div class="rules-guide-header">
+                <h3 id="rules-title" class="text-xl font-black text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-teal-600" aria-hidden="true"></i><span>How to Play</span>
                 </h3>
-                <button id="close-rules-btn" type="button" aria-label="Close rules"
-                    class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black btn-3d">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button id="close-rules-btn" type="button" aria-label="Close rules" class="nav-icon btn-3d"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
-            <ol class="space-y-3 text-sm text-slate-700 leading-relaxed list-decimal list-inside">
-                <li><strong class="text-orange-600">Create Teams:</strong> Add one or more teams, each with a team name
-                    and 2 players.</li>
-                <li><strong class="text-teal-700">Roll for Roles:</strong> Before each team's turn, tap
-                    <strong>Roll</strong> to randomly assign who is the <strong>Clue-Giver</strong> (sees screen) and
-                    who is the <strong>Guesser</strong> (looks away).</li>
-                <li><strong class="text-sky-700">10 Random Letters:</strong> Clear as many of the 10 letter-words as
-                    possible before time runs out. Use <strong>PASS</strong> to skip and come back later!</li>
-                <li><strong class="text-emerald-700">Tie-Breaker Rule:</strong> Highest score wins! If teams tie (such
-                    as both getting 10/10), the team that finished in the <strong>fastest time</strong> takes the crown!
-                </li>
-            </ol>
-            <button id="got-it-rules-btn" type="button"
-                class="mt-6 w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 border-b-4 border-teal-800 text-white font-black uppercase tracking-wider text-sm btn-3d">
-                Got It
-            </button>
+            <div id="rules-guide-content" class="rules-guide-content" tabindex="0" role="region" aria-label="Game instructions">
+                <p class="rules-intro">PASSWORD — 10-Letter Showdown is a word-guessing game that challenges your teamwork, communication and quick thinking. Work with your partner to guess as many secret passwords as possible before time runs out.</p>
+                <ol class="rules-steps">
+                    <li class="rules-step">
+                        <h4 class="rules-heading rules-orange">1. Create Teams &amp; Assign Roles</h4>
+                        <p>Create teams of two players. Choose your game mode, word category, difficulty and time limit. Draw the playing order and roll to assign roles. In Tournament Mode, roles may alternate in later rounds if that option is enabled.</p>
+                        <div class="rules-card rules-role"><i class="fa-solid fa-comment rules-teal" aria-hidden="true"></i><div><strong>Clue-Giver</strong><p>See the secret password and give clues to help your partner guess it.</p></div></div>
+                        <div class="rules-card rules-role"><i class="fa-solid fa-brain rules-blue" aria-hidden="true"></i><div><strong>Guesser</strong><p>Listen to your partner and say your guesses aloud. Never look at the secret password.</p></div></div>
+                    </li>
+                    <li class="rules-step">
+                        <h4 class="rules-heading rules-teal">2. Give Clues &amp; Guess the Password</h4>
+                        <p>Once the timer starts, give one related word at a time. After each clue, your partner tries to guess the password. If the answer is wrong, give another clue. Continue until the word is guessed, passed, fouled or time expires.</p>
+                        <div class="rules-example">
+                            <div class="rules-secret"><small>Example secret password</small><strong>ELEPHANT</strong></div>
+                            <div class="rules-chat"><div><small>Clue-Giver</small><b>Trunk</b></div><div class="rules-guess"><small>Guesser</small><b>Tree?</b></div><div><small>Clue-Giver</small><b>Animal</b></div><div class="rules-guess"><small>Guesser</small><b>Monkey?</b></div><div><small>Clue-Giver</small><b>Tusks</b></div><div class="rules-guess"><small>Guesser</small><b>Elephant!</b></div></div>
+                            <p class="rules-success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Correct! +1 point</p>
+                        </div>
+                        <h5>Clue-giving rules</h5>
+                        <ul class="rules-bullets"><li>Give only one related word at a time.</li><li>Do not say the password, any part of it or a variation of it.</li><li>Do not spell it or reveal extra letters.</li><li>Do not use rhyming hints, gestures or sound effects.</li><li>Do not directly translate the password to reveal the answer.</li><li>The Guesser must not look at the secret password or receive outside assistance.</li></ul>
+                        <div class="rules-card"><p class="rules-example-label">Example password: <strong>APPLE</strong></p><div class="rules-pair"><div><h5 class="rules-success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Valid clues</h5><p>Fruit<br>Red<br>Sweet<br>Orchard</p></div><div><h5 class="rules-danger"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Invalid clues</h5><p>Apple<br>Apples<br>A-P-P-L-E<br>Rhymes with Snapple</p></div></div></div>
+                        <p class="rules-note">Players or a referee enforce these clue rules manually using Foul.</p>
+                    </li>
+                    <li class="rules-step">
+                        <h4 class="rules-heading rules-blue">3. Play the Game &amp; Use Spectator Mode</h4>
+                        <p>Each turn has ten secret passwords with different starting letters. Guess as many as possible before the timer expires.</p>
+                        <div class="rules-control"><span class="rules-control-key rules-key-correct"><i class="fa-solid fa-check" aria-hidden="true"></i> CORRECT</span><p>Mark a correctly guessed password and earn one point.</p></div>
+                        <div class="rules-control"><span class="rules-control-key rules-key-pass"><i class="fa-solid fa-forward" aria-hidden="true"></i> PASS</span><p>Skip a difficult password temporarily and return to it if time remains.</p></div>
+                        <div class="rules-control"><span class="rules-control-key rules-key-foul"><i class="fa-solid fa-xmark" aria-hidden="true"></i> FOUL</span><p>Mark a rule violation. That password earns no point and cannot be retried.</p></div>
+                        <h5>Using Spectator Mode (optional)</h5>
+                        <p>Open the host's spectator panel, choose the appropriate invitation, then scan its QR code or open the link on another device. Wait for host approval if required.</p>
+                        <div class="rules-card"><h5 class="rules-teal">Referee View</h5><p class="rules-note">For the Clue-Giver or referee</p><div class="rules-screen"><small>Secret password</small><strong>ELEPHANT</strong><b>00:45</b><span class="rules-rack" aria-label="Example letter progress"><span class="rules-solved">A</span><span class="rules-solved">B</span><span>C</span><span>D</span><span class="rules-current">E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span></span></div><p>See the secret password, time, score and letter progress. A referee may operate scoring controls only with host permission.</p></div>
+                        <div class="rules-card"><h5 class="rules-blue">Audience View</h5><p class="rules-note">For the Guesser or audience</p><div class="rules-screen rules-audience"><small>Current letter</small><strong>E</strong><b>00:45</b><span class="rules-rack" aria-label="Example letter progress"><span class="rules-solved">A</span><span class="rules-solved">B</span><span>C</span><span>D</span><span class="rules-current">E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span></span></div><p>Follow the current letter, timer, score and progress without seeing the secret password.</p></div>
+                        <h5>Choose your playing arrangement</h5>
+                        <div class="rules-card"><h5>Single Device</h5><div class="rules-devices"><div><i class="fa-solid fa-desktop rules-teal" aria-hidden="true"></i><small>Main screen</small><b>ELEPHANT</b><span>Clue-Giver</span></div><div><i class="fa-solid fa-user rules-blue" aria-hidden="true"></i><small>No screen</small><b>Verbal clues</b><span>Guesser</span></div></div><p>The Clue-Giver uses the main device. The Guesser listens without looking at the screen.</p></div>
+                        <div class="rules-card"><h5>Two Devices</h5><div class="rules-devices"><div><i class="fa-solid fa-desktop rules-teal" aria-hidden="true"></i><small>Main screen</small><b>ELEPHANT</b><span>Clue-Giver</span></div><div><i class="fa-solid fa-mobile-screen rules-blue" aria-hidden="true"></i><small>Audience view</small><b>Letter E</b><span>Guesser</span></div></div><p>The Guesser uses Audience View as a personal visual guide while the Clue-Giver operates the main device.</p></div>
+                        <div class="rules-card"><h5>Game Show Setup</h5><div class="rules-master"><i class="fa-solid fa-desktop rules-orange" aria-hidden="true"></i><b>Game Master</b><small>Main game screen</small></div><div class="rules-connector" aria-hidden="true"></div><div class="rules-devices"><div><i class="fa-solid fa-mobile-screen rules-teal" aria-hidden="true"></i><small>Referee view</small><b>ELEPHANT</b><span>Clue-Giver</span></div><div><i class="fa-solid fa-mobile-screen rules-blue" aria-hidden="true"></i><small>Audience view</small><b>Letter E</b><span>Guesser</span></div></div><p>A separate Game Master manages the match. The Clue-Giver uses Referee View and the Guesser uses Audience View.</p></div>
+                        <p class="rules-note">Keep the password hidden from the Guesser. Only share Referee invitations with people allowed to see the answer. Spectator displays do not replace verbal communication between partners.</p>
+                    </li>
+                    <li class="rules-step">
+                        <h4 class="rules-heading rules-green">4. Score Points &amp; Win the Game</h4>
+                        <p>Each correct answer earns one point. The highest score wins.</p>
+                        <p><strong>Classic Mode:</strong> Each team plays one turn.</p>
+                        <p><strong>Tournament Mode:</strong> Each team plays once per round. Scores and recorded playing times accumulate across rounds.</p>
+                        <p><strong>Tie-breaker:</strong> When scores are equal, the shortest recorded playing time wins. Identical scores and times result in a shared first place.</p>
+                        <div class="rules-card"><p class="rules-example-label">Example final results</p><div class="rules-result"><i class="fa-solid fa-trophy rules-orange" aria-hidden="true"></i><div><b>Team A</b><small>42 seconds</small></div><strong class="rules-success">10/10</strong></div><div class="rules-result"><i class="fa-solid fa-users" aria-hidden="true"></i><div><b>Team B</b><small>51 seconds</small></div><strong>10/10</strong></div><p class="rules-success">Team A wins with the same score in less time.</p></div>
+                        <div class="rules-finish"><i class="fa-solid fa-trophy rules-orange" aria-hidden="true"></i><strong>Think Fast. Work Together. Win!</strong><small>Every clue matters. Every second counts.</small></div>
+                    </li>
+                </ol>
+            </div>
+            <footer class="rules-guide-footer"><button id="got-it-rules-btn" type="button" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 border-b-4 border-teal-800 text-white font-black uppercase tracking-wider text-sm btn-3d">Got It</button></footer>
         </div>
     </div>
 
