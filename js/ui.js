@@ -1,4 +1,5 @@
         const screens = {
+            spectator: document.getElementById("screen-spectator"),
             home: document.getElementById("screen-home"),
             draw: document.getElementById("screen-draw"),
             setup: document.getElementById("screen-setup"),

@@ -1,3 +1,5 @@
+import * as Tone from "tone";
+
         class SoundFX {
             constructor() {
                 this.enabled = true;

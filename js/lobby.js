@@ -118,12 +118,18 @@ import { prepareRoleRollScreen } from "./roles.js";
         });
 
         // Sound toggle
+        function syncSoundPreference() {
+            document.getElementById("sound-icon").className = sfx.enabled ? "fa-solid fa-volume-high text-teal-600" : "fa-solid fa-volume-xmark text-slate-400";
+            document.getElementById("sound-label").textContent = sfx.enabled ? "SFX On" : "Muted";
+            document.getElementById("sound-toggle").setAttribute("aria-pressed", String(sfx.enabled));
+        }
+        try { sfx.enabled = localStorage.getItem("password-game-sound") !== "off"; } catch {}
+        syncSoundPreference();
         document.getElementById("sound-toggle").addEventListener("click", async () => {
             await sfx.init();
             sfx.enabled = !sfx.enabled;
-            const iconEl = document.getElementById("sound-icon");
-            iconEl.className = sfx.enabled ? "fa-solid fa-volume-high text-teal-600" : "fa-solid fa-volume-xmark text-slate-400";
-            document.getElementById("sound-label").textContent = sfx.enabled ? "SFX On" : "Muted";
+            try { localStorage.setItem("password-game-sound", sfx.enabled ? "on" : "off"); } catch {}
+            syncSoundPreference();
         });
 
         // Rules modal

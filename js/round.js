@@ -203,7 +203,7 @@ import { endRound } from "./results.js";
 
         // Keyboard shortcuts during active gameplay
         window.addEventListener("keydown", (e) => {
-            if (!state.isPlaying) return;
+            if (!state.isPlaying || e.target.closest?.("#spectator-float, #spectator-pairing, dialog")) return;
             if (e.code === "Space" || e.code === "Enter") {
                 e.preventDefault();
                 handleCorrect();

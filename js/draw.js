@@ -22,7 +22,7 @@ export function startTeamDraw() {
     const reel = $('draw-reel'), list = $('draw-order'), next = $('draw-continue'), screen = $('screen-draw');
     const viewport = reel.parentElement, panel = list.parentElement;
     const counter = $('draw-countdown'), meter = $('draw-meter-fill');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = document.documentElement.dataset.motion === 'reduced';
     const n = candidates.length, start = 0, buffer = Math.ceil(12 / n) * n, count = buffer * 2 + n + 2;
     const mod = (x, m) => ((x % m) + m) % m;
     let order, target, previous, elapsed = 0, lastIndex = start, lastCount = '';

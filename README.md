@@ -4,7 +4,7 @@ A small, free-to-play browser party game I made for fun with my friends. One pla
 
 **Created by Walter Jake B. De Lara ( L A W )** · [Developer profile](https://iamlaw.vercel.app)
 
-![PASSWORD home artwork](assets/images/password-preview.png)
+![PASSWORD home artwork](public/assets/images/password-preview.png)
 
 ## Inspiration
 
@@ -22,41 +22,63 @@ Source: [Television Academy — Password](https://interviews.televisionacademy.c
 
 ## Run locally
 
-Use VS Code Live Server or run `python -m http.server 8000` in this folder and open `http://localhost:8000`. No npm or build step required. Internet access is needed for Tailwind CSS CDN, Font Awesome, Google Fonts and Tone.js.
+Install Node.js 22.12 or newer (a supported LTS release is recommended). Open a terminal in this folder, where `package.json` is located:
+
+```sh
+npm install
+npm run dev
+```
+
+Open the localhost URL printed in the terminal (normally http://localhost:5173). Do not use Live Server or double-click index.html, because this version needs Vite to resolve npm imports and compile Tailwind. `npm install` generates package-lock.json; commit that file with your source.
+
+## Production build and checks
+
+```sh
+npm test
+npm run lint
+npm run build
+npm run preview
+```
+
+The build creates `dist/` with all compiled styles, bundled JavaScript, fonts and icons, plus a generated service worker. Preview usually runs at http://localhost:4173. On supported browsers, use the browser installation menu to install the app. After a successful first online load and service worker installation, local gameplay is intended to work offline. Spectator mode needs a network connection and PeerJS signaling. The service worker does not cache gameplay messages. Updates normally activate after existing app tabs close; no forced mid-match reload.
+
+Optional formatter: `npm run format`. The existing code has not been automatically reformatted. `npm test` runs dependency-free smoke tests, not full browser or WebRTC tests.
 
 ## Structure
 
 ```text
-password-game-final/
+password-game/
 ├── index.html
-├── assets/images/
-│   ├── favicon.svg
-│   └── password-preview.png
-├── css/
-│   ├── game.css          # core game layout and animation
-│   ├── settings.css      # settings and credits
-│   └── responsive.css    # compact screen adaptations
-├── js/
-│   ├── main.js           # entry point
-│   ├── menu.js           # home and settings
-│   ├── ui.js             # screen navigation
-│   ├── state.js          # shared game state
-│   ├── lobby.js          # team setup
-│   ├── team-style.js     # colors and avatars
-│   ├── draw.js           # looping team carousel
-│   ├── roles.js          # player role selection
-│   ├── round.js          # active gameplay
-│   ├── results.js        # scoring and rankings
-│   ├── words.js          # word bank
-│   ├── audio.js          # sound effects
-│   └── effects.js        # celebrations
+├── css/             # Tailwind input, local vendor styles, existing game styles
+├── js/              # existing vanilla JS modules and PWA registration
+├── public/          # images, app icons, manifest and legacy spectator redirect
+├── scripts/         # production service worker generator
+├── tests/           # smoke tests
+├── package.json
+├── vite.config.js
+├── tailwind.config.js
+├── postcss.config.js
+├── eslint.config.js
+├── vercel.json
 └── README.md
 ```
 
 ## Deployment
 
-Serve this folder as a static site. Before publishing, replace both social image meta-tag values (`og:image` and `twitter:image`) with the absolute HTTPS URL of `assets/images/password-preview.png` on the deployed game site. Add `og:url` and a canonical URL for that same site. The developer profile is not the game URL. Tailwind Play CDN is intended for development; a compiled build is recommended for production if needed.
+Push the source project to GitHub (do not commit node_modules or dist). Import or redeploy on Vercel using the Vite framework preset, `npm install` as install command, `npm run build` as build command, `dist` as output directory, and Node.js 22.x or newer supported runtime. These settings are supplied in vercel.json except the Node version, which is specified in package.json. HTTPS is needed for installation/offline service worker support outside localhost. Replace the social image meta tags with the absolute deployed game URL before sharing publicly.
+
+Tailwind 3.4.17 is compiled with PostCSS to preserve the original Play CDN major version. Font Awesome 6.5.1, Tone 14.8.49 and PeerJS 1.5.5 retain the existing versions; fonts are installed via Fontsource. No runtime asset CDN is required. PeerJS Cloud remains an external signaling dependency. No database or Node.js backend is required.
+
+The migration was statically checked but npm dependency installation and the complete Vite build were not available in the preparation environment. Run the commands above and verify the UI, audio, offline behavior, and actual two-device connections before deployment.
 
 ## Free for fun
 
 This repository is shared free of charge for personal, recreational and educational enjoyment. No official affiliation, paid service or warranty is implied. This statement is not a formal open-source license; add a license if you want to grant specific reuse or redistribution permissions. Third-party assets and libraries retain their own terms.
+
+## Optional spectator mode (WebRTC + PeerJS)
+Enable Spectator mode in Match settings, copy the private pairing link to a trusted second device, and approve its request on the host. Alternatively open Spectator beneath Play and paste the link. The same spectator follows every team; only the active password and letter, rack statuses, roles, score, timer and results are sent. No database or Supabase is used. The game continues if the connection fails. The pairing controls open in a separate dialog. Turn off Spectator mode in setup or return home to close the room; re-enabling creates a new link. Approval appears in a modal. Optional automatic approval applies only to the current room and accepts valid private-link requests without prompting (up to eight pending or connected peers combined). Reconnecting requires approval unless automatic approval is enabled. Keep the spectator away from the guesser. This is a monitoring aid, not a guarantee against cheating.
+
+Deploy the built dist folder over HTTPS (localhost is suitable for testing). PeerJS 1.5.5 is bundled through npm and uses its default cloud signaling service. Internet access is required for signaling; restrictive networks may need a TURN relay (not separately configured here). The free external service is not guaranteed. No secret words are sent before approval. Pairing links contain a random identifier and secret in the URL fragment; share privately. A host refresh ends the room.
+
+### Unified fullscreen and spectator interface
+Both game modes now use index.html and a single fullscreen preference. Legacy spectator links redirect to the main page. The desktop team list has a fixed two-by-two card viewport and Match Settings has the same panel height; additional teams scroll inside the list.

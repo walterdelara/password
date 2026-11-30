@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PASSWORD — 10-Letter Showdown</title>
     <meta name="description" content="A free, unofficial local word-guessing party game for friends. Customize teams, race the clock and guess ten passwords." />
@@ -19,23 +20,16 @@
     <meta name="twitter:title" content="PASSWORD — 10-Letter Showdown" />
     <meta name="twitter:description" content="A free local word-guessing party game for friends." />
     <meta name="twitter:image" content="assets/images/password-preview.png" />
-    <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome 6 Solid Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <!-- Tone.js for synthesized game-show audio effects -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- Google Fonts: Fredoka (Game Show Display), Space Grotesk (Word Stage) & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap"
-        rel="stylesheet" />
-
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/css/vendor.css" />
+    <link rel="stylesheet" href="/css/tailwind.css" />
     <link rel="stylesheet" href="css/game.css" />
     <link rel="stylesheet" href="css/settings.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/spectator.css" />
+    <link rel="stylesheet" href="css/spectator-view.css" />
 </head>
 
 <body class="flex flex-col justify-between min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden">
@@ -74,6 +68,7 @@
                 <p>One clue. One guess. Ten letters. Beat the clock together!</p>
                 <div class="home-actions">
                     <button id="home-play-btn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white font-show font-bold btn-3d"><i class="fa-solid fa-play"></i> Play</button>
+                    <button id="home-spectator-btn" type="button" class="spectator-home-link btn-3d"><i class="fa-solid fa-eye"></i> Spectator</button>
                     <button id="rules-btn" type="button" aria-label="How to play"
                 class="py-2.5 px-3.5 sm:px-4 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-200 text-slate-800 shadow-sm transition flex items-center gap-1.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider btn-3d">
                 <i class="fa-solid fa-circle-question text-orange-500"></i>
@@ -88,7 +83,7 @@
          SCREEN 1: MULTI-TEAM TOURNAMENT LOBBY
     =========================================== -->
         <section id="screen-setup"
-            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-7 stage-glow animate-pop max-h-full overflow-y-auto">
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-7 stage-glow max-h-full overflow-y-auto">
             <div class="lobby-heading">
                 <div class="lobby-navigation"><button id="setup-home-btn" type="button" aria-label="Home menu" title="Home menu" class="nav-icon btn-3d"><i class="fa-solid fa-house" aria-hidden="true"></i></button></div>
                 <div class="lobby-title-row">
@@ -145,6 +140,10 @@
                 </div>
             </div>
 
+            <div class="spectator-option">
+                <label class="spectator-toggle-row"><span><i class="fa-solid fa-eye"></i> <strong>Spectator mode</strong></span><input id="spectator-toggle" type="checkbox" role="switch"></label>
+                <button id="spectator-manage" type="button" aria-label="Pairing and access" title="Pairing and access" hidden><i class="fa-solid fa-link"></i> Pairing & access</button>
+            </div>
             <!-- Start CTA -->
             <button id="start-tournament-btn" type="button"
                 class="w-full py-4 rounded-2xl bg-orange-500 hover:bg-orange-600 border-b-4 border-orange-700 text-white font-show font-bold text-xl sm:text-2xl uppercase tracking-wider shadow-lg shadow-orange-500/25 btn-3d flex items-center justify-center gap-2.5">
@@ -166,7 +165,7 @@
         </section>
 
         <section id="screen-roll"
-            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 text-center stage-glow animate-pop">
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 text-center stage-glow">
             <!-- Team Progress Pill -->
             <div class="flex items-center justify-between mb-4">
                 <button id="back-to-setup-btn" type="button"
@@ -256,7 +255,7 @@
          SCREEN 3: ACTIVE GAMEPLAY STAGE (FIT TO VIEWPORT)
     =========================================== -->
         <section id="screen-game"
-            class="hidden w-full h-full flex flex-col justify-between gap-2.5 sm:gap-3.5 animate-pop min-h-0">
+            class="hidden w-full h-full flex flex-col justify-between gap-2.5 sm:gap-3.5 min-h-0">
 
             <!-- Top HUD & Timer Bar -->
             <div class="shrink-0 flex flex-col gap-2">
@@ -408,7 +407,7 @@
          SCREEN 4: SINGLE TEAM TURN SUMMARY
     =========================================== -->
         <section id="screen-turn-summary"
-            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 stage-glow animate-pop max-h-full overflow-y-auto">
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 stage-glow max-h-full overflow-y-auto">
             <div class="text-center mb-5">
                 <div id="turn-badge-icon"
                     class="w-16 h-16 mx-auto rounded-2xl bg-teal-100 border-2 border-teal-300 text-teal-700 text-3xl flex items-center justify-center mb-3">
@@ -464,7 +463,7 @@
          SCREEN 5: FINAL TOURNAMENT LEADERBOARD
     =========================================== -->
         <section id="screen-leaderboard"
-            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-orange-400 rounded-3xl p-6 sm:p-8 stage-glow animate-pop max-h-full overflow-y-auto">
+            class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-orange-400 rounded-3xl p-6 sm:p-8 stage-glow max-h-full overflow-y-auto">
             <div class="text-center mb-6">
                 <div
                     class="w-16 h-16 mx-auto rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-slate-950 text-3xl flex items-center justify-center mb-3 shadow-md">
@@ -503,7 +502,14 @@
             </div>
         </section>
 
-    </main>
+    <section id="screen-spectator" class="hidden"><header class="topbar"><button aria-label="Home" class="home-icon" id="spectator-home-btn" type="button"><i class="fa-solid fa-house"></i><span>Home</span></button><span class="status-chip"><i class="fa-solid fa-eye"></i><span id="status" role="status">Not connected</span></span></header><div class="spectator-stage"><section class="join-panel" id="join"><div class="join-icon"><i class="fa-solid fa-eye"></i></div><span class="eyebrow">SPECTATOR MODE</span><h1>Watch a game</h1><p>Follow every team's clue giver live. Ask the host for their private pairing link.</p><form id="join-form"><label for="pair"><i class="fa-solid fa-link"></i> Pairing link</label><input autocomplete="off" id="pair" placeholder="Paste pairing link" required="" spellcheck="false" type="text"/><button class="primary"><i class="fa-solid fa-right-to-bracket"></i> Connect</button></form><span class="note"><i class="fa-solid fa-shield-halved"></i> Read-only fair-play monitor</span></section>
+<section hidden="" id="view"><div class="view-hud" id="hud"><div class="hud-team"><span class="identity-mark" hidden="" id="team-mark"></span><div class="team-info"><span class="eyebrow" id="progress"></span><h2 id="team-name"></h2><div class="roles" id="roles"></div></div></div><div hidden="" id="hud-stats"><div class="clock"><i class="fa-solid fa-stopwatch"></i><span id="time"></span></div><div class="score"><small>SOLVED</small><strong id="score"></strong></div></div></div><div class="timer-track" hidden="" id="timer-track"><div id="timer-fill"></div></div>
+<div class="arena" id="arena"><div id="waiting"><div class="wait-icon"><i class="fa-solid fa-hourglass-half" id="phase-icon"></i></div><h1 id="title">Waiting for host approval…</h1><p class="note" id="wait-detail"></p></div><div hidden="" id="active"><div class="letter-pill"><span>STARTS WITH</span><b id="letter"></b></div><div id="word"></div><span class="note"><i class="fa-solid fa-eye"></i> Current secret password</span></div></div>
+<div class="rack-panel" hidden="" id="rack-panel"><div class="rack-heading"><span><i class="fa-solid fa-table-cells-large"></i> LETTER RACK</span><span>10 passwords</span></div><div id="rack"></div></div>
+<section class="result-panel" hidden="" id="summary"><div class="result-heading"><div class="award" id="summary-icon"><i class="fa-solid fa-stopwatch"></i></div><div class="result-team" id="summary-team"></div><h1 id="summary-title">Round complete!</h1><div class="summary-stats"><span id="summary-score"></span><span id="summary-time"></span></div><div class="roles" id="summary-roles"></div><p class="note">Waiting for the host to continue…</p></div></section>
+<section class="result-panel" hidden="" id="final"><div class="result-heading"><div class="award gold"><i class="fa-solid fa-trophy"></i></div><span class="final-pill">FINAL STANDINGS</span><h1 id="winner"></h1><p class="note" id="tiebreaker"></p></div><ol aria-label="Final standings" id="results"></ol></section>
+<footer><i class="fa-solid fa-shield-halved"></i><p>Read-only · Keep this screen away from the guesser.</p></footer></section></div></section>
+</main>
 
 
 
@@ -512,13 +518,37 @@
       <div class="settings-scroll">
         <h3 class="settings-caption">Game preferences</h3>
         <div class="settings-row"><i class="fa-solid fa-volume-high settings-symbol"></i><div class="settings-copy"><strong>Sound effects</strong><p>Game and timer audio</p></div><button id="sound-toggle" type="button" aria-label="Toggle sound effects" class="settings-control btn-3d"><i id="sound-icon" class="fa-solid fa-volume-high"></i> <span id="sound-label">SFX On</span></button></div>
-        <div class="settings-row"><i class="fa-solid fa-expand settings-symbol"></i><div class="settings-copy"><strong>Fullscreen</strong><p>Immersive display</p></div><button id="fullscreen-btn" type="button" class="settings-control btn-3d"><span>Enter</span></button></div>
+        <div class="settings-row"><i class="fa-solid fa-expand settings-symbol"></i><div class="settings-copy"><strong>Fullscreen</strong><p>Immersive display</p></div><button id="fullscreen-btn" type="button" class="settings-control btn-3d"><i class="fa-solid fa-expand" aria-hidden="true"></i> <span>Enter</span></button></div>
+        <div class="settings-row"><i class="fa-solid fa-person-walking settings-symbol"></i><div class="settings-copy"><strong>Reduced motion</strong><p>Minimize animated effects</p></div><button id="motion-toggle" type="button" class="settings-control btn-3d" aria-pressed="false"><i class="fa-solid fa-toggle-off"></i> <span>Off</span></button></div>
         <p id="fullscreen-status" role="status" class="text-sm text-slate-500"></p>
-        <h3 class="settings-caption">About game</h3>
-        <div class="about-game"><div class="about-lock"><i class="fa-solid fa-lock"></i></div><div><strong>PASSWORD</strong><p>10-Letter Showdown</p><p>A free, unofficial party game made for friends, inspired by the American TV game show Password (1961).</p><p class="creator-credit">Created by Walter Jake B. De Lara ( L A W )</p></div></div>
-        <a class="profile-link" href="https://iamlaw.vercel.app" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-circle-user settings-symbol"></i><span><strong>Developer profile</strong><small>iamlaw.vercel.app</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <section class="about-section" aria-labelledby="about-title">
+          <h3 id="about-title" class="settings-caption">About the game</h3>
+          <div class="about-game"><div class="about-lock" aria-hidden="true"><i class="fa-solid fa-lock"></i></div><div><strong>PASSWORD</strong><p class="about-subtitle">10-Letter Showdown</p></div></div>
+          <p class="about-description">A free, unofficial word-guessing party game built for friends, teamwork and friendly competition. Pair up, give clues and guess as many of the ten passwords as you can before time runs out. The highest score wins, with speed breaking ties.</p>
+          <p class="about-description about-inspiration">Inspired by the American television game show Password (1961). This independent project is not affiliated with the original show.</p>
+          <div class="settings-meta"><span>Version</span><strong>1.1.0</strong></div><div class="settings-meta"><span>Platform</span><strong>Web application</strong></div><button type="button" class="settings-link" data-info="news"><i class="fa-solid fa-star settings-symbol" aria-hidden="true"></i><span><strong>What’s new</strong><small>Latest game improvements</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </section>
+        <section class="settings-group"><h3 class="settings-caption">Privacy &amp; legal</h3><button type="button" class="settings-link" data-info="privacy"><i class="fa-solid fa-shield-halved settings-symbol" aria-hidden="true"></i><span><strong>Privacy policy</strong><small>How your information is handled</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="terms"><i class="fa-solid fa-file-lines settings-symbol" aria-hidden="true"></i><span><strong>Terms of use</strong><small>Guidelines for playing</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="credits"><i class="fa-solid fa-circle-info settings-symbol" aria-hidden="true"></i><span><strong>Disclaimer &amp; credits</strong><small>Inspiration and third-party libraries</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
+        <section class="settings-group"><h3 class="settings-caption">Help &amp; support</h3><button type="button" class="settings-link" data-info="guide"><i class="fa-solid fa-link settings-symbol" aria-hidden="true"></i><span><strong>Spectator connection guide</strong><small>Pairing and troubleshooting</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><div class="settings-row feedback-row"><i class="fa-solid fa-comment-dots settings-symbol" aria-hidden="true"></i><div class="settings-copy"><strong>Feedback &amp; bug reports</strong><p>Contact the developer on social media</p></div><div class="social-links"><a href="https://www.facebook.com/walterjake.delara.54" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook" aria-hidden="true"></i></a><a href="https://www.instagram.com/l.a.wltr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a><a href="https://discord.com/users/1340411241549533284" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord" aria-hidden="true"></i></a></div></div></section>
+        <section class="developer-section" aria-labelledby="developer-title">
+          <h3 id="developer-title" class="settings-caption">Developer</h3>
+          <a class="profile-link" href="https://iamlaw.vercel.app" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-circle-user settings-symbol" aria-hidden="true"></i><span><strong>Walter Jake B. De Lara ( L A W )</strong><small>Developer profile · iamlaw.vercel.app</small></span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </section>
       </div>
-      <button id="settings-done-btn" type="button" class="w-full bg-teal-600 text-white rounded-xl font-bold btn-3d">Done</button>
+    </dialog>
+    <dialog id="settings-info" class="app-dialog settings-dialog" aria-labelledby="settings-info-title">
+      <div class="settings-heading"><h2 id="settings-info-title" class="font-show"></h2><button id="close-settings-info" type="button" class="nav-icon btn-3d" aria-label="Back to settings"><i class="fa-solid fa-xmark"></i></button></div>
+      <div id="settings-info-body" class="settings-scroll info-copy"></div>
+    </dialog>
+    <dialog id="fullscreen-prompt" class="app-dialog fullscreen-prompt" aria-labelledby="fullscreen-prompt-title" aria-describedby="fullscreen-prompt-description">
+      <div class="fullscreen-prompt-icon" aria-hidden="true"><i class="fa-solid fa-expand"></i></div>
+      <h2 id="fullscreen-prompt-title" class="font-show">Play in fullscreen?</h2>
+      <p id="fullscreen-prompt-description">Enjoy more room for the game with fewer distractions. Your choice will be remembered in this browser. On future visits, fullscreen will be requested when you press Play or Spectator.</p>
+      <div class="fullscreen-prompt-actions">
+        <button id="fullscreen-accept" type="button" class="btn-3d">Use fullscreen</button>
+        <button id="fullscreen-decline" type="button" class="btn-3d" autofocus>Continue normally</button>
+      </div>
+      <p class="fullscreen-prompt-note">You can change this anytime in Settings.</p>
     </dialog>
     <!-- ==========================================
        MODAL: HOW TO PLAY RULES
@@ -576,7 +606,20 @@
       </div>
       <button id="team-style-save" type="button" class="w-full bg-teal-600 text-white rounded-xl font-bold py-3">Save</button>
     </dialog>
+    <dialog id="spectator-pairing" class="app-dialog spectator-dialog" aria-labelledby="pair-title">
+      <div class="spectator-dialog-heading"><h2 id="pair-title" class="font-show"><i class="fa-solid fa-eye"></i> Spectator access</h2><button class="nav-icon btn-3d" id="pair-close" aria-label="Close" type="button"><i class="fa-solid fa-xmark"></i></button></div>
+      <p id="spectator-status" role="status"></p>
+      <label for="spectator-link">Private pairing link</label><div class="pair-link-row"><input id="spectator-link" readonly placeholder="Creating link…"><button id="spectator-copy" type="button" class="spec-primary">Copy link</button></div>
+      <p>Share only with trusted spectators. They can see the active secret word.</p>
+      <label class="spectator-toggle-row auto-row"><span><strong>Automatically accept requests</strong><small>Anyone with this private link can watch without approval.</small></span><input id="spectator-auto" type="checkbox" role="switch"></label>
+    </dialog>
+    <dialog id="spectator-approval" class="app-dialog spectator-dialog" aria-labelledby="approval-title">
+      <div class="approval-icon"><i class="fa-solid fa-user-check"></i></div><h2 id="approval-title" class="font-show">Spectator request</h2><p>A device wants to watch the game and see secret passwords. Allow this trusted spectator?</p>
+      <label class="spectator-toggle-row auto-row"><span><strong>Automatically accept future requests</strong><small>Applies to this room only.</small></span><input id="approval-auto" type="checkbox" role="switch"></label>
+      <div class="approval-actions"><button id="spectator-deny" type="button" class="spec-secondary"><i class="fa-solid fa-xmark"></i> Decline</button><button id="spectator-allow" type="button" class="spec-primary"><i class="fa-solid fa-check"></i> Allow</button></div>
+    </dialog>
     <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/preferences.js"></script>
 </body>
 
 </html>

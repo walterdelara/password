@@ -1,4 +1,5 @@
         export function launchConfetti() {
+            if (document.documentElement.dataset.motion === "reduced") return;
             const canvas = document.getElementById("confetti-canvas");
             const ctx = canvas.getContext("2d");
             canvas.width = window.innerWidth;

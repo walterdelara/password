@@ -63,7 +63,7 @@
             }
         }
 
-        .animate-pop {
+        .animate-pop, .app-dialog[open] {
             animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
@@ -117,8 +117,8 @@
 
 /* App interface — layout and presentation only */
 :root{--ink:#19243a;--muted:#65738b;--line:#dce3ef;--surface:#fff;--accent:#087f85;--navy:#14243d;--radius:20px; color-scheme:light}
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#a5b5c9 #e9eef5}
-*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:#e9eef5;border-radius:20px}*::-webkit-scrollbar-thumb{background:#a5b5c9;border:2px solid #e9eef5;border-radius:20px}*::-webkit-scrollbar-thumb:hover{background:#7288a4}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#a5b5c9 transparent}
+*::-webkit-scrollbar{width:4px;height:4px}*::-webkit-scrollbar-track{background:transparent}*::-webkit-scrollbar-thumb{background:#a5b5c9;border-radius:999px}*::-webkit-scrollbar-thumb:hover{background:#7288a4}
 body{margin:0;height:100dvh!important;min-height:0!important;overflow:hidden!important;background:#edf2f8;background-image:radial-gradient(ellipse at 12% 0%,#d5e8ef 0,transparent 45%),radial-gradient(ellipse at 100% 100%,#dce3fa 0,transparent 45%);color:var(--ink);display:flex;flex-direction:column}
 body>header{max-width:none!important;padding:12px clamp(16px,4vw,48px)!important;background:var(--navy);border-bottom:1px solid #344660;box-shadow:0 4px 18px #14243d18;gap:12px;min-height:72px}
 header h1{color:white!important;letter-spacing:.09em!important}header p{color:#a5dce0!important}header button{background:#263b56!important;border:1px solid #435570!important;color:#fff!important;box-shadow:none!important}header button:hover{background:#354c69!important}header button i{color:#91e5df!important}
@@ -340,8 +340,8 @@ main>#screen-home:not(.hidden){background:transparent;box-shadow:none!important;
 .draw-order-heading{display:flex;align-items:center;justify-content:space-between;text-align:left;color:#d6e4f3;}
 .draw-order-heading h3{font-size:clamp(18px,2vw,26px);font-weight:800;margin:0;}
 .draw-order-heading span{font-size:13px;color:#a5bcd0;}
-#screen-draw #draw-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:start;gap:12px;flex:1;width:100%;max-height:none;min-height:0;padding:4px 12px 10px 4px;overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#5e99a7 #15283d;overscroll-behavior:contain;}
-#draw-order::-webkit-scrollbar{width:10px;}#draw-order::-webkit-scrollbar-track{background:#15283d;border-radius:10px;}#draw-order::-webkit-scrollbar-thumb{background:#5e99a7;border:2px solid #15283d;border-radius:10px;}
+#screen-draw #draw-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:start;gap:12px;flex:1;width:100%;max-height:none;min-height:0;padding:4px 12px 10px 4px;overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#5e99a7 transparent;overscroll-behavior:contain;}
+#draw-order::-webkit-scrollbar{width:4px;height:4px;}#draw-order::-webkit-scrollbar-track{background:transparent;}#draw-order::-webkit-scrollbar-thumb{background:#5e99a7;border-radius:999px;}
 #draw-order .draw-order-item{min-height:84px;text-align:left;padding:12px 16px;gap:14px;font-size:clamp(15px,1.5vw,22px);}
 #draw-order .draw-order-item:first-child{border-color:#fcd477;box-shadow:inset 0 0 0 1px #fcd47766;}
 #draw-order .draw-order-item>span:nth-child(3){flex:1;min-width:0;overflow-wrap:anywhere;}
@@ -362,3 +362,7 @@ main>#screen-draw:not(.hidden){width:100%;max-width:none!important;grid-template
 @keyframes wideCardReveal{0%{filter:brightness(1)}45%{filter:brightness(1.25)}100%{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){#screen-draw .draw-card.is-winner{animation:none!important;}}
 @media(max-height:430px){#screen-draw .draw-window{height:130px;}}
+
+/* Prefer exact slim scrollbar dimensions where WebKit scrollbar styling is supported. */
+@supports selector(::-webkit-scrollbar){*{scrollbar-width:auto;scrollbar-color:auto}#screen-draw #draw-order{scrollbar-width:auto;scrollbar-color:auto}}
+@media(prefers-reduced-motion:reduce){.animate-pop,.app-dialog[open]{animation:none!important}}

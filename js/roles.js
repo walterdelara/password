@@ -34,7 +34,7 @@ import { startNewRound } from "./round.js";
             document.getElementById("screen-roll").classList.add("roles-rolling");
 
             let ticks = 0;
-            const maxTicks = 14;
+            const maxTicks = document.documentElement.dataset.motion === "reduced" ? 1 : 14;
             const rollTimer = setInterval(() => {
                 const flip = ticks % 2 === 0;
                 giverEl.textContent = flip ? team.p1 : team.p2;
