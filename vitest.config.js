@@ -1,0 +1,1 @@
+export default {test:{include:['tests/vitest/**/*.test.js'],environment:'node',coverage:{provider:'v8',include:['js/*-policy.js','js/match.js','js/spectator-protocol.js','js/word-pool.js'],reporter:['text','html','json-summary']}}};

@@ -1,39 +1,27 @@
+import { canScore } from "./referee-policy.js";
 import { teamMark, paintTeam } from "./team-style.js";
 import { state } from "./state.js";
-import { WORD_BANK } from "./words.js";
+import { generateDeck } from "./word-pool.js";
+import { roundLabel } from "./match.js";
 import { sfx } from "./audio.js";
 import { showScreen } from "./ui.js";
 import { endRound } from "./results.js";
-        function generate10LetterDeck() {
-            const availableLetters = Object.keys(WORD_BANK);
-            for (let i = availableLetters.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [availableLetters[i], availableLetters[j]] = [availableLetters[j], availableLetters[i]];
-            }
-            const chosen10 = availableLetters.slice(0, 10);
-
-            return chosen10.map(letter => {
-                const pool = WORD_BANK[letter];
-                const entry = pool[Math.floor(Math.random() * pool.length)];
-                return {
-                    letter,
-                    word: entry.word,
-                    hint: entry.hint,
-                    status: "pending" // 'pending' | 'passed' | 'solved' | 'foul'
-                };
-            });
-        }
-
         export function startNewRound() {
+            if(state.isPlaying || document.body.dataset.screen!=='roll')return;
+            if (!state.controllerReady) state.scoringMode = "standard";
             const activeTeam = state.teams[state.activeTeamIndex];
-            state.deck = generate10LetterDeck();
+            if(activeTeam.roundResults?.some(r=>r.round===state.matchRound))return;
+            state.deck = generateDeck({category:state.category,difficulty:state.difficulty,usage:state.wordUsage});
             state.currentIndex = 0;
             state.timeLeft = state.duration;
             state.roundStartTimestamp = performance.now();
             state.isPlaying = true;
+            state.pausedMs = 0; state.pauseStarted = null; state.pauseReasons.clear(); state.revision++;
+            refreshRoundControls();
 
             // Update HUD labels with Active Team & Rolled Roles
             document.getElementById("hud-team-badge").textContent = activeTeam.name;
+            const matchBadge=document.getElementById("hud-match-round");matchBadge.textContent=roundLabel(state);matchBadge.hidden=!matchBadge.textContent;
             { const badge=document.getElementById("hud-team-badge"); const mark=document.createElement("span");mark.className="identity-mark";mark.innerHTML=teamMark(activeTeam);paintTeam(mark,activeTeam);badge.prepend(mark,document.createTextNode(" ")); }
             document.getElementById("hud-giver").textContent = activeTeam.giver;
             document.getElementById("hud-guesser").textContent = activeTeam.guesser;
@@ -45,18 +33,19 @@ import { endRound } from "./results.js";
             // Start countdown interval
             clearInterval(state.timerInterval);
             state.timerInterval = setInterval(() => {
-                if (!state.isPlaying) return;
-                state.timeLeft--;
-                updateTimerUI();
+                if (!state.isPlaying || state.pauseReasons.size) return;
+                const previousTime = state.timeLeft;
+                state.timeLeft = Math.max(0, Math.ceil((state.duration * 1000 - (performance.now() - state.roundStartTimestamp - state.pausedMs)) / 1000));
+                if (state.timeLeft !== previousTime) updateTimerUI();
 
-                if (state.timeLeft <= 10 && state.timeLeft > 0) {
+                if (state.timeLeft !== previousTime && state.timeLeft <= 10 && state.timeLeft > 0) {
                     sfx.playTick(true);
                 }
 
                 if (state.timeLeft <= 0) {
                     endRound(false);
                 }
-            }, 1000);
+            }, 100);
         }
 
         function updateTimerUI() {
@@ -65,6 +54,7 @@ import { endRound } from "./results.js";
             const boxEl = document.getElementById("timer-box");
 
             timerEl.textContent = Math.max(0, state.timeLeft);
+            document.dispatchEvent(new Event("password:statechange"));
             const pct = Math.max(0, (state.timeLeft / state.duration) * 100);
             barEl.style.width = `${pct}%`;
 
@@ -105,6 +95,7 @@ import { endRound } from "./results.js";
 
             const wordDisplay = document.getElementById("active-word-display");
             wordDisplay.textContent = activeItem.word;
+            wordDisplay.classList.toggle("long-password",activeItem.word.length>14);
 
             // Reset hint visibility on card change
             const hintText = document.getElementById("hint-text");
@@ -113,11 +104,12 @@ import { endRound } from "./results.js";
 
             // Render 10-letter rack at the bottom
             const rackEl = document.getElementById("letter-rack");
-            rackEl.innerHTML = "";
+            // Keep existing nodes for unchanged tiles; a new round resets their contents.
+            while (rackEl.children.length > state.deck.length) rackEl.lastElementChild.remove();
 
             state.deck.forEach((item, index) => {
                 const isCurrent = index === state.currentIndex;
-                const btn = document.createElement("button");
+                const btn = rackEl.children[index] || document.createElement("button");
                 btn.type = "button";
 
                 let tileClasses = "relative flex flex-col items-center justify-center py-2.5 sm:py-3.5 rounded-2xl font-display font-black text-xl sm:text-2xl lg:text-3xl transition-all ";
@@ -129,9 +121,9 @@ import { endRound } from "./results.js";
                 } else if (isCurrent) {
                     tileClasses += "bg-teal-600 text-white border-2 border-b-4 border-teal-800 -translate-y-1 shadow-lg shadow-teal-600/30 z-10";
                 } else if (item.status === "passed") {
-                    tileClasses += "bg-amber-100 border-2 border-amber-400 text-amber-800 hover:bg-amber-200";
+                    tileClasses += "bg-amber-100 border-2 border-amber-400 text-amber-800 ";
                 } else {
-                    tileClasses += "bg-slate-100 border-2 border-slate-300 text-slate-800 hover:border-teal-500 hover:bg-white";
+                    tileClasses += "bg-slate-100 border-2 border-slate-300 text-slate-800 ";
                 }
 
                 const statusIconHtml = item.status === "solved"
@@ -142,8 +134,11 @@ import { endRound } from "./results.js";
                             ? `PASS`
                             : `<i class="fa-solid fa-circle text-[6px]"></i>`;
 
+                const signature = `${item.letter}:${item.status}:${isCurrent}`;
+                if (btn.dataset.signature === signature) return;
+                btn.dataset.signature = signature;
                 btn.className = tileClasses;
-                btn.disabled = item.status === "solved" || item.status === "foul";
+                btn.disabled = true;
                 btn.setAttribute("aria-label", `${item.letter}: ${item.status}${isCurrent ? ", current" : ""}`);
                 btn.innerHTML = `
           <span class="leading-none">${item.letter}</span>
@@ -152,28 +147,19 @@ import { endRound } from "./results.js";
           </span>
         `;
 
-                // Allow jumping directly to any remaining letter
-                if (item.status === "pending" || item.status === "passed") {
-                    btn.addEventListener("click", () => {
-                        state.currentIndex = index;
-                        renderBoard();
-                    });
-                }
-
-                rackEl.appendChild(btn);
+                if (!btn.parentNode) rackEl.appendChild(btn);
             });
+            document.dispatchEvent(new Event("password:statechange"));
         }
 
         // Action Handlers
         function handleCorrect() {
-            if (!state.isPlaying) return;
             state.deck[state.currentIndex].status = "solved";
             sfx.playCorrect();
             advanceToNextPlayable(state.currentIndex);
         }
 
         function handlePass() {
-            if (!state.isPlaying) return;
             const current = state.deck[state.currentIndex];
             if (current.status === "pending") {
                 current.status = "passed";
@@ -183,33 +169,47 @@ import { endRound } from "./results.js";
         }
 
         function handleFoul() {
-            if (!state.isPlaying) return;
             state.deck[state.currentIndex].status = "foul";
             sfx.playFoul();
             advanceToNextPlayable(state.currentIndex);
         }
 
-        document.getElementById("btn-correct").addEventListener("click", handleCorrect);
-        document.getElementById("btn-pass").addEventListener("click", handlePass);
-        document.getElementById("btn-foul").addEventListener("click", handleFoul);
+        export function refreshRoundControls() {
+            const paused = state.pauseReasons.size > 0;
+            for (const action of ['correct','pass','foul']) {
+                const button = document.getElementById('btn-'+action);
+                button.disabled = !canScore({mode:state.scoringMode,paused,playing:state.isPlaying,source:'local',action});
+            }
+            document.getElementById('round-pause-note').textContent = paused ? 'Paused · '+[...state.pauseReasons].join(' · ') : state.scoringMode==='control' ? 'Correct and Foul are controlled by the referee.' : '';
+        }
+        export function setRoundPause(reason, enabled) {
+            const was = state.pauseReasons.size > 0;
+            if(enabled)state.pauseReasons.add(reason);else state.pauseReasons.delete(reason);
+            const now = state.pauseReasons.size > 0;
+            if(state.isPlaying && was !== now){
+                if(now)state.pauseStarted=performance.now();
+                else if(state.pauseStarted!==null){state.pausedMs+=performance.now()-state.pauseStarted;state.pauseStarted=null;}
+                state.revision++;
+            }
+            refreshRoundControls();
+            document.dispatchEvent(new Event("password:statechange"));
+        }
+        export function applyRoundAction(action, source='local', controller=false) {
+            if(!canScore({mode:state.scoringMode,paused:state.pauseReasons.size>0,playing:state.isPlaying,source,controller,action}))return false;
+            const elapsed=performance.now()-state.roundStartTimestamp-state.pausedMs;
+            if(elapsed>=state.duration*1000){endRound(false);return false;}
+            state.revision++;
+            ({correct:handleCorrect,pass:handlePass,foul:handleFoul})[action]();
+            return true;
+        }
+        document.getElementById("btn-correct").addEventListener("click", () => applyRoundAction('correct'));
+        document.getElementById("btn-pass").addEventListener("click", () => applyRoundAction("pass"));
+        document.getElementById("btn-foul").addEventListener("click", () => applyRoundAction("foul"));
 
         document.getElementById("hint-toggle-btn").addEventListener("click", () => {
             document.getElementById("hint-text").classList.toggle("hidden");
         });
 
         document.getElementById("end-early-btn").addEventListener("click", () => {
-            endRound(false);
+            if (!state.pauseReasons.size) endRound(false);
         });
-
-        // Keyboard shortcuts during active gameplay
-        window.addEventListener("keydown", (e) => {
-            if (!state.isPlaying || e.target.closest?.("#spectator-float, #spectator-pairing, dialog")) return;
-            if (e.code === "Space" || e.code === "Enter") {
-                e.preventDefault();
-                handleCorrect();
-            } else if (e.code === "ArrowRight" || e.key.toLowerCase() === "p") {
-                e.preventDefault();
-                handlePass();
-            }
-        });
-

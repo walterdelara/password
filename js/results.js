@@ -1,19 +1,22 @@
 import { teamMark, paintTeam } from "./team-style.js";
 import { startTeamDraw } from "./draw.js";
 import { state } from "./state.js";
+import { recordTurn, standings, totalRounds, nextRound, resetMatch, roundLabel, winnerTitle } from "./match.js";
 import { sfx } from "./audio.js";
 import { showScreen, escapeHtml } from "./ui.js";
 import { renderTeamInputs } from "./lobby.js";
 import { prepareRoleRollScreen } from "./roles.js";
 import { launchConfetti } from "./effects.js";
         export function endRound(clearedAll) {
+            if(!state.isPlaying)return;
             state.isPlaying = false;
             clearInterval(state.timerInterval);
+            state.timerInterval = null;
 
             // Record exact elapsed time (capped at round duration in ms)
-            const rawElapsedMs = performance.now() - state.roundStartTimestamp;
+            const rawElapsedMs = (state.pauseStarted ?? performance.now()) - state.roundStartTimestamp - state.pausedMs;
             const maxMs = state.duration * 1000;
-            const finalElapsedMs = clearedAll ? Math.min(rawElapsedMs, maxMs) : maxMs;
+            const finalElapsedMs = clearedAll ? Math.round(Math.max(0,Math.min(rawElapsedMs, maxMs))) : maxMs;
 
             const activeTeam = state.teams[state.activeTeamIndex];
             const solvedCount = state.deck.filter(d => d.status === "solved").length;
@@ -21,9 +24,10 @@ import { launchConfetti } from "./effects.js";
             activeTeam.score = solvedCount;
             activeTeam.elapsedMs = finalElapsedMs;
             activeTeam.deck = JSON.parse(JSON.stringify(state.deck));
+            recordTurn(state,activeTeam,solvedCount,finalElapsedMs);
 
             // Populate Turn Summary Screen
-            document.getElementById("turn-team-pill").textContent = `${activeTeam.name} Finished!`;
+            document.getElementById("turn-team-pill").textContent = [`${activeTeam.name} Finished!`, roundLabel(state)].filter(Boolean).join(' · ');
             { const badge=document.getElementById("turn-team-pill"); const mark=document.createElement("span");mark.className="identity-mark";mark.innerHTML=teamMark(activeTeam);paintTeam(mark,activeTeam);badge.prepend(mark,document.createTextNode(" ")); }
             document.getElementById("turn-score-val").textContent = `${solvedCount} / 10`;
             document.getElementById("turn-time-val").textContent = `${(finalElapsedMs / 1000).toFixed(1)}s`;
@@ -97,7 +101,7 @@ import { launchConfetti } from "./effects.js";
                 const nextTeam = state.teams[state.activeTeamIndex + 1];
                 nextBtn.innerHTML = `<i class="fa-solid fa-dice"></i> <span>Next Team</span> <i class="fa-solid fa-arrow-right"></i>`;
             } else {
-                nextBtn.innerHTML = state.teams.length === 1 ? `<i class="fa-solid fa-trophy"></i> <span>View Results</span>` : `<i class="fa-solid fa-trophy"></i> <span>Compare Scores</span>`;
+                nextBtn.innerHTML = state.matchRound<totalRounds(state) ? `<i class="fa-solid fa-trophy"></i> <span>Round Standings</span>` : state.teams.length === 1 ? `<i class="fa-solid fa-trophy"></i> <span>View Results</span>` : `<i class="fa-solid fa-trophy"></i> <span>Compare Scores</span>`;
             }
 
             showScreen("turnSummary");
@@ -105,6 +109,7 @@ import { launchConfetti } from "./effects.js";
 
         // Advance to next team or final comparison
         document.getElementById("next-step-btn").addEventListener("click", () => {
+            if(document.body.dataset.screen!=='turnSummary')return;
             if (state.activeTeamIndex + 1 < state.teams.length) {
                 state.activeTeamIndex++;
                 prepareRoleRollScreen();
@@ -114,25 +119,26 @@ import { launchConfetti } from "./effects.js";
         });
 
         function showFinalLeaderboard() {
-            // Sort teams: Highest score first; if tied, fastest elapsed time wins!
-            const ranked = [...state.teams].sort((a, b) => {
-                if (b.score !== a.score) return b.score - a.score;
-                return a.elapsedMs - b.elapsedMs;
-            });
-
-            const winner = ranked[0];
-            const runnerUp = ranked[1];
-            const wonByTimeTiebreaker = runnerUp && winner.score === runnerUp.score && winner.elapsedMs < runnerUp.elapsedMs;
-
-            document.getElementById("winner-headline").textContent = ranked.length === 1 ? `${winner.name} — Final Score` : `${winner.name} Wins!`;
-            document.getElementById("tiebreaker-note").innerHTML = wonByTimeTiebreaker
-                ? `<i class="fa-solid fa-bolt text-orange-500"></i> Tie-breaker! Tied at ${winner.score}/10 — <strong>${escapeHtml(winner.name)}</strong> won with a faster time!`
-                : ranked.length === 1 ? `Round complete • Try to beat your score next time!` : `Ranked by highest score • Fastest time breaks ties`;
+            const ranked = standings(state);
+            const final=state.matchRound===totalRounds(state), tournament=totalRounds(state)>1;
+            const winner=ranked[0], runnerUp=ranked[1], maxScore=state.matchRound*10;
+            const wonByTimeTiebreaker = runnerUp && winner.score===runnerUp.score && winner.elapsedMs<runnerUp.elapsedMs;
+            document.getElementById('host-standings-label').textContent=final?(tournament?'Tournament Final Standings':'Final Standings'):`Round ${state.matchRound} of ${totalRounds(state)} · Standings`;
+            document.getElementById('winner-headline').textContent=winnerTitle(ranked,final);
+            document.getElementById('tiebreaker-note').textContent=wonByTimeTiebreaker
+                ? `Tie-breaker! Tied at ${winner.score}/${maxScore} — ${winner.name} ${final?'won':'leads'} with a faster total time.`
+                : ranked.length===1 ? (final?'Match complete • Try to beat your score next time!':'Next round is ready.') : 'Ranked by total score • Fastest total time breaks ties';
+            document.getElementById('next-tournament-round-btn').hidden=final;
+            document.getElementById('next-tournament-round-btn').innerHTML=`<i class="fa-solid fa-arrow-right"></i> Next Round`;
+            document.getElementById('play-again-same-teams-btn').hidden=!final;
+            document.getElementById('back-to-lobby-btn').hidden=!final;
+            document.getElementById('leaderboard-actions').classList.toggle('interim',!final);
 
             const boardEl = document.getElementById("leaderboard-list");
             boardEl.innerHTML = "";
 
-            ranked.forEach((team, rankIdx) => {
+            ranked.forEach((team) => {
+                const rankIdx=ranked.findIndex(t=>t.score===team.score&&t.elapsedMs===team.elapsedMs);
                 const isFirst = rankIdx === 0;
                 const rankBadgeHtml = rankIdx === 0
                     ? `<i class="fa-solid fa-trophy"></i>`
@@ -152,24 +158,19 @@ import { launchConfetti } from "./effects.js";
             </div>
             <div class="min-w-0">
               <div class="font-black text-slate-900 text-base sm:text-lg truncate"><span class="identity-mark" style="background:${team.color};color:white">${teamMark(team)}</span> ${escapeHtml(team.name)}</div>
-              <div class="text-xs text-slate-600 font-semibold truncate flex items-center gap-1.5">
-                <i class="fa-solid fa-eye text-orange-600"></i>
-                <span>${escapeHtml(team.giver)}</span>
-                <span>&bull;</span>
-                <i class="fa-solid fa-eye-slash text-sky-600"></i>
-                <span>${escapeHtml(team.guesser)}</span>
-              </div>
+              ${tournament?`<div class="round-scores">${team.roundScores.map((score,i)=>`<span>R${i+1}: <strong>${score}/10</strong></span>`).join('')}</div>`:`<div class="text-xs text-slate-600 font-semibold truncate flex items-center gap-1.5">
+                <i class="fa-solid fa-eye text-orange-600"></i><span>${escapeHtml(team.giver)}</span><span>&bull;</span><i class="fa-solid fa-eye-slash text-sky-600"></i><span>${escapeHtml(team.guesser)}</span></div>`}
             </div>
           </div>
 
           <div class="flex items-center gap-3 shrink-0 text-right">
             <div>
               <div class="font-display text-xl sm:text-2xl font-black ${isFirst ? "text-emerald-600" : "text-slate-900"} leading-none">
-                ${team.score}<span class="text-slate-400 text-sm">/10</span>
+                ${team.score}<span class="text-slate-400 text-sm">/${maxScore}</span>
               </div>
               <div class="text-xs font-extrabold text-teal-700 mt-1 flex items-center justify-end gap-1">
                 <i class="fa-solid fa-stopwatch"></i>
-                <span>${(team.elapsedMs / 1000).toFixed(1)}s</span>
+                <span>${(team.elapsedMs / 1000).toFixed(3)}s</span>
               </div>
             </div>
           </div>
@@ -177,20 +178,18 @@ import { launchConfetti } from "./effects.js";
                 boardEl.appendChild(card);
             });
 
-            if (ranked.length > 1 || winner.score === 10) { sfx.playWin(); launchConfetti(); }
+            if (final && (ranked.length > 1 || winner.score === maxScore)) { sfx.playWin(); launchConfetti(); }
             showScreen("leaderboard");
         }
 
-        // Play Again with same teams (starts from Team 1 Role Roll)
+        // Keep one live spectator room throughout the tournament.
+        document.getElementById('next-tournament-round-btn').addEventListener('click',()=>{
+            if(document.body.dataset.screen==='leaderboard'&&nextRound(state))prepareRoleRollScreen();
+        });
+        // Start a completely new match; nothing from the previous match persists.
         document.getElementById("play-again-same-teams-btn").addEventListener("click", () => {
-            state.teams.forEach(t => {
-                t.giver = "";
-                t.guesser = "";
-                t.score = 0;
-                t.elapsedMs = 0;
-                t.deck = [];
-            });
-            state.activeTeamIndex = 0;
+            if(document.body.dataset.screen!=='leaderboard'||state.matchRound!==totalRounds(state))return;
+            resetMatch(state);
             startTeamDraw();
         });
 

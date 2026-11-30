@@ -5,3 +5,8 @@ coverage/
 .env*
 !.env.example
 .DS_Store
+
+css/vendor.generated.css
+
+playwright-report/
+test-results/

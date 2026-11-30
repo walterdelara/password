@@ -29,3 +29,10 @@ test('HTML has unique IDs and no external asset CDN tags', () => {
   assert.doesNotMatch(html, /<(?:script|link)\b[^>]*(?:src|href)="https?:\/\//i);
   assert.ok(html.includes('/manifest.webmanifest'));
 });
+
+test('spectator modal uses per-device permissions instead of a mode dropdown', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /id="scoring-mode"/);
+  assert.match(html, /id="restore-player-control"[^>]*hidden/);
+  assert.match(html, /id="spectator-devices"[^>]*tabindex="0"/);
+});

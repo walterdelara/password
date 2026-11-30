@@ -176,3 +176,14 @@ body[data-screen="spectator"]>main>#screen-spectator:not(.hidden){display:flex;f
 
 body[data-screen="spectator"]>main{display:flex;flex-direction:column;}
 #screen-spectator .topbar{flex-shrink:0;}
+/* Audience and latency status are part of the game HUD, not a web navigation bar. */
+#screen-spectator #spectator-quality{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:clamp(10px,1.4vw,13px);}
+#screen-spectator #word.audience-word{font-size:clamp(24px,5vw,52px);color:#64748b;letter-spacing:.05em;}
+@media(max-width:480px){#screen-spectator .topbar{gap:5px;flex-wrap:wrap;}#screen-spectator #spectator-quality{padding:6px 8px;}}
+#remote-controls{flex-shrink:0;padding:8px 0;text-align:center;}
+#remote-controls[hidden]{display:none!important;}
+#remote-status{font-weight:700;font-size:13px;margin-bottom:6px;}
+.remote-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.remote-actions button{padding:10px 4px;min-height:44px;border-radius:10px;font-weight:800;background:#059669;color:white;}
+.remote-actions button:nth-child(2){background:#fbbf24;color:#19243a;}.remote-actions button:nth-child(3){background:#be123c;}.remote-actions button:disabled{opacity:.45;cursor:not-allowed;}
+#spectator-pause-note{flex-shrink:0;text-align:center;color:#0f766e;font-size:13px;font-weight:800;padding:5px;background:#e6f4f2;border-radius:8px;}

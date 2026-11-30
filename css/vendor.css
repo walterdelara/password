@@ -1,7 +1,2 @@
-@import '@fortawesome/fontawesome-free/css/all.min.css';
-@import '@fontsource/fredoka/600.css';
-@import '@fontsource/fredoka/700.css';
-@import '@fontsource/plus-jakarta-sans/600.css';
-@import '@fontsource/plus-jakarta-sans/700.css';
-@import '@fontsource/plus-jakarta-sans/800.css';
-@import '@fontsource/space-grotesk/700.css';
+/* Generated locally before npm run dev and npm run build. */
+@import './vendor.generated.css';

@@ -1,3 +1,4 @@
+import { sfx } from "./audio.js";
 import { showScreen } from "./ui.js";
 import { renderTeamInputs } from "./lobby.js";
 const byId = id => document.getElementById(id);
@@ -43,6 +44,7 @@ export function applyFullscreenPreference() {
 byId("home-play-btn").addEventListener("click", () => {
     // A fresh user gesture is required even when a preference is remembered.
     applyFullscreenPreference();
+    void sfx.init();
     renderTeamInputs();
     showScreen("setup");
 });

@@ -55,7 +55,7 @@ export function startTeamDraw() {
     function finish() {
         if (token !== generation) return;
         screen.dataset.phase = 'order';
-        $('draw-title').textContent = 'Tournament turn order';
+        $('draw-title').textContent = 'Team turn order';
         $('draw-status').textContent = `${order[0].name} plays first. Every team gets a turn.`;
         panel.hidden = false; list.scrollTop = 0;
         order.forEach((team,i) => {

@@ -15,6 +15,13 @@
                 { id: 1, number: 1, icon: "", color: "#c2410c", name: "Team 1", p1: "Player 1", p2: "Player 2", giver: "", guesser: "", score: 0, elapsedMs: 0, deck: [] }
             ],
             activeTeamIndex: 0,
+            matchMode: 'classic',
+            tournamentRounds: 3,
+            matchRound: 1,
+            rotateRoles: false,
+            category: 'general',
+            difficulty: 'normal',
+            wordUsage: new Map(),
             duration: 60,
             clueMode: "classic", // 'classic' | 'freestyle'
             timeLeft: 60,
@@ -23,6 +30,12 @@
             deck: [],
             currentIndex: 0,
             isPlaying: false,
+            scoringMode: "standard",
+            controllerReady: false,
+            pauseReasons: new Set(),
+            pauseStarted: null,
+            pausedMs: 0,
+            revision: 0,
             isRolling: false
         };
 

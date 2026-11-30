@@ -12,14 +12,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="PASSWORD — 10-Letter Showdown" />
     <meta property="og:description" content="One clue. One guess. Ten letters. A free party game for friends." />
-    <meta property="og:image" content="assets/images/password-preview.png" />
+    <meta property="og:image" content="/assets/images/password-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="PASSWORD letter tiles and a gold lock on a navy background" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PASSWORD — 10-Letter Showdown" />
     <meta name="twitter:description" content="A free local word-guessing party game for friends." />
-    <meta name="twitter:image" content="assets/images/password-preview.png" />
+    <meta name="twitter:image" content="/assets/images/password-preview.png" />
     <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
@@ -30,6 +30,8 @@
     <link rel="stylesheet" href="css/responsive.css" />
     <link rel="stylesheet" href="css/spectator.css" />
     <link rel="stylesheet" href="css/spectator-view.css" />
+    <link rel="stylesheet" href="css/gameplay-options.css" />
+    <link rel="stylesheet" href="css/experience.css" />
 </head>
 
 <body class="flex flex-col justify-between min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden">
@@ -90,7 +92,7 @@
                     <h2 class="font-show font-bold text-slate-900">Build Your Teams!</h2>
                     <span class="party-badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100 border border-orange-300 text-orange-700 text-xs font-extrabold uppercase tracking-widest"><i class="fa-solid fa-trophy"></i> Party Showdown</span>
                 </div>
-                <p class="text-slate-600 text-sm mt-2 font-medium">Enter each team's name &amp; 2 players. Before each round, we'll <strong class="text-teal-700">ROLL</strong> to see who gives clues and who guesses!</p>
+                <p class="text-slate-600 text-sm mt-2 font-medium">Enter each team's name &amp; 2 players. Choose gameplay options, then <strong class="text-teal-700">ROLL</strong> to see who gives clues and who guesses!</p>
             </div>
             <div class="lobby-workspace grid gap-4 min-h-0">
                 <div class="team-pane flex flex-col min-w-0 min-h-0">
@@ -140,6 +142,9 @@
                 </div>
             </div>
 
+            <button id="gameplay-options-btn" type="button" class="gameplay-options-trigger" aria-haspopup="dialog">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i><span><strong>Gameplay options</strong><small id="gameplay-options-summary">Classic · General · Normal</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
             <div class="spectator-option">
                 <label class="spectator-toggle-row"><span><i class="fa-solid fa-eye"></i> <strong>Spectator mode</strong></span><input id="spectator-toggle" type="checkbox" role="switch"></label>
                 <button id="spectator-manage" type="button" aria-label="Pairing and access" title="Pairing and access" hidden><i class="fa-solid fa-link"></i> Pairing & access</button>
@@ -152,6 +157,21 @@
             </button>
         </aside></div>
 </section>
+
+        <dialog id="gameplay-options-dialog" class="app-dialog settings-dialog gameplay-options-dialog" aria-labelledby="gameplay-options-title">
+            <div class="settings-heading"><h2 id="gameplay-options-title" class="font-show"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Gameplay options</h2><button type="button" id="gameplay-options-cancel" class="nav-icon btn-3d" aria-label="Cancel gameplay options"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="gameplay-options-form" class="gameplay-options-form">
+                <div class="settings-scroll gameplay-options-fields">
+                    <label for="match-type">Game mode</label><select id="match-type"><option value="classic">Classic — one round per team</option><option value="tournament">Tournament — multiple rounds</option></select>
+                    <div id="tournament-options" hidden><label for="tournament-rounds">Number of rounds</label><select id="tournament-rounds"><option value="2">2 rounds</option><option value="3" selected>3 rounds</option><option value="4">4 rounds</option><option value="5">5 rounds</option></select><label class="rotation-option"><input type="checkbox" id="rotate-roles"> Alternate clue giver and guesser each round</label><p class="options-help">One turn per team each round. Scores and elapsed time accumulate. Turn order rotates after each round.</p></div>
+                    <label for="word-category">Word category</label><select id="word-category"></select>
+                    <label for="word-difficulty">Difficulty</label><select id="word-difficulty"></select>
+                    <p id="difficulty-help" class="options-help"></p>
+                    <p id="word-pool-note" class="pool-note" aria-live="polite"></p>
+                </div>
+                <button type="submit" class="spec-primary btn-3d options-apply">Apply options</button>
+            </form>
+        </dialog>
 
         <!-- ==========================================
          SCREEN 2: TEAM ROLE ROLLER & PRIVACY SHIELD
@@ -173,7 +193,7 @@
                     <i class="fa-solid fa-pen-to-square"></i>
                     <span>Edit Team</span>
                 </button>
-                <span id="roll-team-progress"
+                <button type="button" class="spec-room-control" data-spectator-manage hidden aria-label="Manage spectators" title="Manage spectators"><i class="fa-solid fa-users-viewfinder"></i><span class="spec-count">0</span></button><span id="roll-team-progress"
                     class="px-4 py-1.5 rounded-full bg-teal-100 border border-teal-300 text-teal-800 text-xs sm:text-sm font-extrabold uppercase tracking-widest">
                     Team 1 of 2
                 </span>
@@ -263,10 +283,10 @@
                     class="bg-white border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-3 shadow-sm">
                     <!-- Active Team & Rolled Roles Badge -->
                     <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
-                        <span id="hud-team-badge"
+                        <div class="hud-match-labels"><span id="hud-team-badge"
                             class="w-fit px-3 py-1 rounded-lg bg-teal-600 text-white font-show text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
                             Team 1
-                        </span>
+                        </span><span id="hud-match-round" hidden></span></div>
                         <div
                             class="flex items-center gap-1.5 text-xs sm:text-base font-extrabold text-orange-600 truncate">
                             <i class="fa-solid fa-eye"></i>
@@ -294,7 +314,7 @@
                                     class="text-slate-400 text-base sm:text-lg">/10</span>
                             </div>
                         </div>
-                        <button id="end-early-btn" type="button" title="Finish Turn Early"
+                        <button type="button" class="spec-room-control" data-spectator-manage hidden aria-label="Manage spectators" title="Manage spectators"><i class="fa-solid fa-users-viewfinder"></i><span class="spec-count">0</span></button><button id="end-early-btn" type="button" title="Finish Turn Early"
                             class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition btn-3d flex items-center gap-1.5">
                             <i class="fa-solid fa-stop"></i>
                             <span>Stop</span>
@@ -348,6 +368,7 @@
 
                 <!-- Action Buttons: CORRECT, PASS, FOUL (Stacked on Desktop Right, Row on Mobile) -->
                 <div class="lg:col-span-4 grid grid-cols-12 lg:grid-cols-1 gap-2.5 sm:gap-3">
+                    <p id="round-pause-note" role="status" class="col-span-12 lg:col-span-1 text-center text-sm font-bold text-teal-700"></p>
                     <!-- CORRECT Button -->
                     <button id="btn-correct" type="button"
                         class="col-span-5 lg:col-span-1 order-2 lg:order-1 py-3.5 sm:py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 border-b-4 border-emerald-800 text-white font-show font-bold text-lg sm:text-2xl uppercase tracking-wider shadow-md btn-3d flex flex-col items-center justify-center">
@@ -382,8 +403,7 @@
                     <span
                         class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-teal-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-grip text-teal-600"></i>
-                        <span>10-Letter Board <span class="hidden sm:inline text-slate-500 font-bold normal-case">(Click
-                                any letter to jump)</span></span>
+                        <span>10-Letter Board <span class="hidden sm:inline text-slate-500 font-bold normal-case">(Automatic progression)</span></span>
                     </span>
                     <div class="flex items-center gap-3 sm:gap-4 text-xs font-extrabold text-slate-600">
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600"></span>
@@ -408,7 +428,7 @@
     =========================================== -->
         <section id="screen-turn-summary"
             class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 stage-glow max-h-full overflow-y-auto">
-            <div class="text-center mb-5">
+            <div class="text-center mb-5 spec-result-heading"><button type="button" class="spec-room-control" data-spectator-manage hidden aria-label="Manage spectators" title="Manage spectators"><i class="fa-solid fa-users-viewfinder"></i><span class="spec-count">0</span></button>
                 <div id="turn-badge-icon"
                     class="w-16 h-16 mx-auto rounded-2xl bg-teal-100 border-2 border-teal-300 text-teal-700 text-3xl flex items-center justify-center mb-3">
                     <i class="fa-solid fa-stopwatch"></i>
@@ -464,14 +484,14 @@
     =========================================== -->
         <section id="screen-leaderboard"
             class="hidden w-full max-w-2xl mx-auto bg-white border-2 border-orange-400 rounded-3xl p-6 sm:p-8 stage-glow max-h-full overflow-y-auto">
-            <div class="text-center mb-6">
+            <div class="text-center mb-6 spec-result-heading"><button type="button" class="spec-room-control" data-spectator-manage hidden aria-label="Manage spectators" title="Manage spectators"><i class="fa-solid fa-users-viewfinder"></i><span class="spec-count">0</span></button>
                 <div
                     class="w-16 h-16 mx-auto rounded-2xl bg-amber-400 border-b-4 border-amber-600 text-slate-950 text-3xl flex items-center justify-center mb-3 shadow-md">
                     <i class="fa-solid fa-trophy"></i>
                 </div>
                 <span
                     class="inline-block px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs sm:text-sm font-extrabold uppercase tracking-widest mb-1">
-                    Final Standings
+                    <span id="host-standings-label">Final Standings</span>
                 </span>
                 <h2 id="winner-headline" class="font-show text-3xl sm:text-5xl font-bold text-slate-900">
                     Team Alpha Wins!
@@ -487,7 +507,8 @@
             </div>
 
             <!-- Tournament Replay Buttons -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="leaderboard-actions">
+                <button id="next-tournament-round-btn" type="button" hidden class="py-4 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 border-b-4 border-teal-800 text-white font-black text-base uppercase tracking-wider btn-3d"><i class="fa-solid fa-arrow-right"></i> Next Round</button>
                 <button id="play-again-same-teams-btn" type="button"
                     class="py-4 px-4 rounded-2xl bg-orange-500 hover:bg-orange-600 border-b-4 border-orange-700 text-white font-black text-sm sm:text-base uppercase tracking-wider shadow-md btn-3d flex items-center justify-center gap-2">
                     <i class="fa-solid fa-dice"></i>
@@ -502,39 +523,46 @@
             </div>
         </section>
 
-    <section id="screen-spectator" class="hidden"><header class="topbar"><button aria-label="Home" class="home-icon" id="spectator-home-btn" type="button"><i class="fa-solid fa-house"></i><span>Home</span></button><span class="status-chip"><i class="fa-solid fa-eye"></i><span id="status" role="status">Not connected</span></span></header><div class="spectator-stage"><section class="join-panel" id="join"><div class="join-icon"><i class="fa-solid fa-eye"></i></div><span class="eyebrow">SPECTATOR MODE</span><h1>Watch a game</h1><p>Follow every team's clue giver live. Ask the host for their private pairing link.</p><form id="join-form"><label for="pair"><i class="fa-solid fa-link"></i> Pairing link</label><input autocomplete="off" id="pair" placeholder="Paste pairing link" required="" spellcheck="false" type="text"/><button class="primary"><i class="fa-solid fa-right-to-bracket"></i> Connect</button></form><span class="note"><i class="fa-solid fa-shield-halved"></i> Read-only fair-play monitor</span></section>
+    <section id="screen-spectator" class="hidden"><header class="topbar"><button aria-label="Home" class="home-icon" id="spectator-home-btn" type="button"><i class="fa-solid fa-house"></i><span>Home</span></button><span class="status-chip"><i class="fa-solid fa-eye"></i><span id="status" role="status">Not connected</span></span><span id="spectator-quality" class="status-chip" hidden><i class="fa-solid fa-signal"></i><span id="spectator-rtt">Measuring…</span></span></header><div class="spectator-stage"><section class="join-panel" id="join"><div class="join-icon"><i class="fa-solid fa-eye"></i></div><span class="eyebrow">SPECTATOR MODE</span><h1>Watch a game</h1><p>Follow every team's clue giver live. Ask the host for their private pairing link.</p><form id="join-form"><label for="pair"><i class="fa-solid fa-link"></i> Pairing link</label><input autocomplete="off" id="pair" placeholder="Paste pairing link" required="" spellcheck="false" type="text"/><button class="primary"><i class="fa-solid fa-right-to-bracket"></i> Connect</button></form><span class="note"><i class="fa-solid fa-shield-halved"></i> Fair-play monitoring and authorized referee controls</span></section>
 <section hidden="" id="view"><div class="view-hud" id="hud"><div class="hud-team"><span class="identity-mark" hidden="" id="team-mark"></span><div class="team-info"><span class="eyebrow" id="progress"></span><h2 id="team-name"></h2><div class="roles" id="roles"></div></div></div><div hidden="" id="hud-stats"><div class="clock"><i class="fa-solid fa-stopwatch"></i><span id="time"></span></div><div class="score"><small>SOLVED</small><strong id="score"></strong></div></div></div><div class="timer-track" hidden="" id="timer-track"><div id="timer-fill"></div></div>
-<div class="arena" id="arena"><div id="waiting"><div class="wait-icon"><i class="fa-solid fa-hourglass-half" id="phase-icon"></i></div><h1 id="title">Waiting for host approval…</h1><p class="note" id="wait-detail"></p></div><div hidden="" id="active"><div class="letter-pill"><span>STARTS WITH</span><b id="letter"></b></div><div id="word"></div><span class="note"><i class="fa-solid fa-eye"></i> Current secret password</span></div></div>
+<div class="arena" id="arena"><div id="waiting"><div class="wait-icon"><i class="fa-solid fa-hourglass-half" id="phase-icon"></i></div><h1 id="title">Waiting for host approval…</h1><p class="note" id="wait-detail"></p></div><div hidden="" id="active"><div class="letter-pill"><span>STARTS WITH</span><b id="letter"></b></div><div id="word"></div><span class="note"><i class="fa-solid fa-eye"></i> <span id="spectator-word-note">Current secret password</span></span></div></div>
 <div class="rack-panel" hidden="" id="rack-panel"><div class="rack-heading"><span><i class="fa-solid fa-table-cells-large"></i> LETTER RACK</span><span>10 passwords</span></div><div id="rack"></div></div>
 <section class="result-panel" hidden="" id="summary"><div class="result-heading"><div class="award" id="summary-icon"><i class="fa-solid fa-stopwatch"></i></div><div class="result-team" id="summary-team"></div><h1 id="summary-title">Round complete!</h1><div class="summary-stats"><span id="summary-score"></span><span id="summary-time"></span></div><div class="roles" id="summary-roles"></div><p class="note">Waiting for the host to continue…</p></div></section>
-<section class="result-panel" hidden="" id="final"><div class="result-heading"><div class="award gold"><i class="fa-solid fa-trophy"></i></div><span class="final-pill">FINAL STANDINGS</span><h1 id="winner"></h1><p class="note" id="tiebreaker"></p></div><ol aria-label="Final standings" id="results"></ol></section>
-<footer><i class="fa-solid fa-shield-halved"></i><p>Read-only · Keep this screen away from the guesser.</p></footer></section></div></section>
+<section class="result-panel" hidden="" id="final"><div class="result-heading"><div class="award gold"><i class="fa-solid fa-trophy"></i></div><span class="final-pill" id="spectator-standings-label">FINAL STANDINGS</span><h1 id="winner"></h1><p class="note" id="tiebreaker"></p></div><ol aria-label="Final standings" id="results"></ol></section>
+<p id="spectator-pause-note" role="status" hidden></p><div id="remote-controls" hidden><p id="remote-status" role="status"></p><div class="remote-actions"><button type="button" data-remote-action="correct">Correct</button><button type="button" data-remote-action="pass">Pass</button><button type="button" data-remote-action="foul">Foul</button></div></div><footer><i class="fa-solid fa-shield-halved"></i><p id="spectator-footer-note">Read-only · Keep this screen away from the guesser.</p></footer></section></div></section>
 </main>
 
 
 
     <dialog id="settings-modal" class="app-dialog settings-dialog" aria-labelledby="settings-title">
       <div class="settings-heading"><h2 id="settings-title" class="font-show"><i class="fa-solid fa-gear"></i> Settings</h2><button id="close-settings-btn" type="button" aria-label="Close settings" class="nav-icon btn-3d"><i class="fa-solid fa-xmark"></i></button></div>
-      <div class="settings-scroll">
-        <h3 class="settings-caption">Game preferences</h3>
-        <div class="settings-row"><i class="fa-solid fa-volume-high settings-symbol"></i><div class="settings-copy"><strong>Sound effects</strong><p>Game and timer audio</p></div><button id="sound-toggle" type="button" aria-label="Toggle sound effects" class="settings-control btn-3d"><i id="sound-icon" class="fa-solid fa-volume-high"></i> <span id="sound-label">SFX On</span></button></div>
+      <div class="settings-layout"><nav class="settings-categories" aria-label="Settings categories"><button type="button" data-settings-category="appearance" aria-pressed="true"><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Appearance</span></button><button type="button" data-settings-category="audio" aria-pressed="false"><i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>Audio & feedback</span></button><button type="button" data-settings-category="application" aria-pressed="false"><i class="fa-solid fa-download" aria-hidden="true"></i><span>Application</span></button><button type="button" data-settings-category="about" aria-pressed="false"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About the game</span></button><button type="button" data-settings-category="privacy" aria-pressed="false"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Privacy & legal</span></button><button type="button" data-settings-category="help" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Help & support</span></button><button type="button" data-settings-category="developer" aria-pressed="false"><i class="fa-solid fa-code" aria-hidden="true"></i><span>Developer</span></button></nav><div class="settings-scroll settings-content">
+        <section data-settings-panel="appearance">
+        <h3 class="settings-caption">Appearance</h3>
+        <div class="appearance-setting"><strong>Theme</strong><div class="theme-options" role="group" aria-label="Color theme"><button type="button" data-theme-choice="light" aria-pressed="true"><i class="fa-solid fa-sun"></i> Light</button><button type="button" data-theme-choice="dark" aria-pressed="false"><i class="fa-solid fa-moon"></i> Dark</button><button type="button" data-theme-choice="system" aria-pressed="false"><i class="fa-solid fa-desktop"></i> System</button></div></div>
+
         <div class="settings-row"><i class="fa-solid fa-expand settings-symbol"></i><div class="settings-copy"><strong>Fullscreen</strong><p>Immersive display</p></div><button id="fullscreen-btn" type="button" class="settings-control btn-3d"><i class="fa-solid fa-expand" aria-hidden="true"></i> <span>Enter</span></button></div>
         <div class="settings-row"><i class="fa-solid fa-person-walking settings-symbol"></i><div class="settings-copy"><strong>Reduced motion</strong><p>Minimize animated effects</p></div><button id="motion-toggle" type="button" class="settings-control btn-3d" aria-pressed="false"><i class="fa-solid fa-toggle-off"></i> <span>Off</span></button></div>
         <p id="fullscreen-status" role="status" class="text-sm text-slate-500"></p>
-        <section class="about-section" aria-labelledby="about-title">
+        </section><section data-settings-panel="audio" class="settings-group"><h3 class="settings-caption">Audio &amp; feedback</h3>
+        <div class="settings-row"><i class="fa-solid fa-volume-high settings-symbol"></i><div class="settings-copy"><strong>Game audio</strong><p>Mute or enable all sounds</p></div><button id="sound-toggle" type="button" aria-label="Toggle sound effects" class="settings-control btn-3d"><i id="sound-icon" class="fa-solid fa-volume-high"></i> <span id="sound-label">SFX On</span></button></div><div class="volume-row"><label for="volume-master">Master volume</label><output id="volume-master-value" for="volume-master">100%</output><input id="volume-master" type="range" min="0" max="100" value="100"></div><div class="volume-row"><label for="volume-effects">Sound effects</label><output id="volume-effects-value" for="volume-effects">80%</output><input id="volume-effects" type="range" min="0" max="100" value="80"></div><div class="volume-row"><label for="volume-timer">Timer sounds</label><output id="volume-timer-value" for="volume-timer">60%</output><input id="volume-timer" type="range" min="0" max="100" value="60"></div>
+        <label class="settings-row spectator-toggle-row"><span class="settings-copy"><strong>Vibration feedback</strong><p id="vibration-note">Optional feedback on supported devices</p></span><input id="vibration-toggle" type="checkbox" role="switch"></label></section>
+        <section data-settings-panel="application" class="settings-group"><h3 class="settings-caption">Application</h3><div class="settings-row"><div class="settings-copy"><strong>Install PASSWORD</strong><p id="install-status">Install using your browser menu.</p></div><button id="install-app" type="button" class="settings-control btn-3d">Install</button></div><div class="settings-row"><div class="settings-copy"><strong>Application updates</strong><p id="update-status" role="status">Updates are applied only when safe.</p></div><button id="check-update" type="button" class="settings-control btn-3d">Check</button></div><div id="update-banner" class="update-banner" hidden><strong>New version available</strong><p id="update-note">Return home to update safely.</p><div><button id="update-later" type="button" class="settings-control">Later</button><button id="update-now" type="button" class="settings-control">Update now</button></div></div></section>
+
+        <section data-settings-panel="about" class="about-section" aria-labelledby="about-title">
           <h3 id="about-title" class="settings-caption">About the game</h3>
           <div class="about-game"><div class="about-lock" aria-hidden="true"><i class="fa-solid fa-lock"></i></div><div><strong>PASSWORD</strong><p class="about-subtitle">10-Letter Showdown</p></div></div>
           <p class="about-description">A free, unofficial word-guessing party game built for friends, teamwork and friendly competition. Pair up, give clues and guess as many of the ten passwords as you can before time runs out. The highest score wins, with speed breaking ties.</p>
           <p class="about-description about-inspiration">Inspired by the American television game show Password (1961). This independent project is not affiliated with the original show.</p>
-          <div class="settings-meta"><span>Version</span><strong>1.1.0</strong></div><div class="settings-meta"><span>Platform</span><strong>Web application</strong></div><button type="button" class="settings-link" data-info="news"><i class="fa-solid fa-star settings-symbol" aria-hidden="true"></i><span><strong>What’s new</strong><small>Latest game improvements</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <div class="settings-meta"><span>Version</span><strong>2.0.0</strong></div><div class="settings-meta"><span>Platform</span><strong>Web application</strong></div><button type="button" class="settings-link" data-info="news"><i class="fa-solid fa-star settings-symbol" aria-hidden="true"></i><span><strong>What’s new</strong><small>Latest game improvements</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
         </section>
-        <section class="settings-group"><h3 class="settings-caption">Privacy &amp; legal</h3><button type="button" class="settings-link" data-info="privacy"><i class="fa-solid fa-shield-halved settings-symbol" aria-hidden="true"></i><span><strong>Privacy policy</strong><small>How your information is handled</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="terms"><i class="fa-solid fa-file-lines settings-symbol" aria-hidden="true"></i><span><strong>Terms of use</strong><small>Guidelines for playing</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="credits"><i class="fa-solid fa-circle-info settings-symbol" aria-hidden="true"></i><span><strong>Disclaimer &amp; credits</strong><small>Inspiration and third-party libraries</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
-        <section class="settings-group"><h3 class="settings-caption">Help &amp; support</h3><button type="button" class="settings-link" data-info="guide"><i class="fa-solid fa-link settings-symbol" aria-hidden="true"></i><span><strong>Spectator connection guide</strong><small>Pairing and troubleshooting</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><div class="settings-row feedback-row"><i class="fa-solid fa-comment-dots settings-symbol" aria-hidden="true"></i><div class="settings-copy"><strong>Feedback &amp; bug reports</strong><p>Contact the developer on social media</p></div><div class="social-links"><a href="https://www.facebook.com/walterjake.delara.54" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook" aria-hidden="true"></i></a><a href="https://www.instagram.com/l.a.wltr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a><a href="https://discord.com/users/1340411241549533284" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord" aria-hidden="true"></i></a></div></div></section>
-        <section class="developer-section" aria-labelledby="developer-title">
+        <section data-settings-panel="privacy" class="settings-group"><h3 class="settings-caption">Privacy &amp; legal</h3><button type="button" class="settings-link" data-info="privacy"><i class="fa-solid fa-shield-halved settings-symbol" aria-hidden="true"></i><span><strong>Privacy policy</strong><small>How your information is handled</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="terms"><i class="fa-solid fa-file-lines settings-symbol" aria-hidden="true"></i><span><strong>Terms of use</strong><small>Guidelines for playing</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="settings-link" data-info="credits"><i class="fa-solid fa-circle-info settings-symbol" aria-hidden="true"></i><span><strong>Disclaimer &amp; credits</strong><small>Inspiration and third-party libraries</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section>
+        <section data-settings-panel="help" class="settings-group"><h3 class="settings-caption">Help &amp; support</h3><button id="settings-rules-btn" type="button" class="settings-link"><i class="fa-solid fa-book-open settings-symbol"></i><span><strong>How to play</strong><small>Game rules and mechanics</small></span><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="settings-link" data-info="guide"><i class="fa-solid fa-link settings-symbol" aria-hidden="true"></i><span><strong>Spectator connection guide</strong><small>Pairing and troubleshooting</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><div class="settings-row feedback-row"><i class="fa-solid fa-comment-dots settings-symbol" aria-hidden="true"></i><div class="settings-copy"><strong>Feedback &amp; bug reports</strong><p>Contact the developer on social media</p></div><div class="social-links"><a href="https://www.facebook.com/walterjake.delara.54" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook" aria-hidden="true"></i></a><a href="https://www.instagram.com/l.a.wltr/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a><a href="https://discord.com/users/1340411241549533284" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord" aria-hidden="true"></i></a></div></div></section>
+        <section data-settings-panel="developer" class="developer-section" aria-labelledby="developer-title">
           <h3 id="developer-title" class="settings-caption">Developer</h3>
           <a class="profile-link" href="https://iamlaw.vercel.app" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-circle-user settings-symbol" aria-hidden="true"></i><span><strong>Walter Jake B. De Lara ( L A W )</strong><small>Developer profile · iamlaw.vercel.app</small></span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
         </section>
-      </div>
+      </div></div>
     </dialog>
     <dialog id="settings-info" class="app-dialog settings-dialog" aria-labelledby="settings-info-title">
       <div class="settings-heading"><h2 id="settings-info-title" class="font-show"></h2><button id="close-settings-info" type="button" class="nav-icon btn-3d" aria-label="Back to settings"><i class="fa-solid fa-xmark"></i></button></div>
@@ -606,18 +634,25 @@
       </div>
       <button id="team-style-save" type="button" class="w-full bg-teal-600 text-white rounded-xl font-bold py-3">Save</button>
     </dialog>
+    <div id="authority-notice" role="status" hidden></div>
     <dialog id="spectator-pairing" class="app-dialog spectator-dialog" aria-labelledby="pair-title">
       <div class="spectator-dialog-heading"><h2 id="pair-title" class="font-show"><i class="fa-solid fa-eye"></i> Spectator access</h2><button class="nav-icon btn-3d" id="pair-close" aria-label="Close" type="button"><i class="fa-solid fa-xmark"></i></button></div>
       <p id="spectator-status" role="status"></p>
+      <div class="spec-pair-body"><section class="spec-invite-panel" aria-label="Invitation"><div class="spec-mode-tabs" role="group" aria-label="Invitation type"><button id="invite-referee" type="button" aria-pressed="true"><i class="fa-solid fa-shield-halved"></i> Referee</button><button id="invite-audience" type="button" aria-pressed="false"><i class="fa-solid fa-users"></i> Audience</button></div>
+      <div class="spec-qr-area"><canvas id="spectator-qr" hidden role="img" aria-label="Scan to open the selected private spectator invitation"></canvas><p id="spectator-qr-note">Generating invitation…</p></div>
       <label for="spectator-link">Private pairing link</label><div class="pair-link-row"><input id="spectator-link" readonly placeholder="Creating link…"><button id="spectator-copy" type="button" class="spec-primary">Copy link</button></div>
-      <p>Share only with trusted spectators. They can see the active secret word.</p>
-      <label class="spectator-toggle-row auto-row"><span><strong>Automatically accept requests</strong><small>Anyone with this private link can watch without approval.</small></span><input id="spectator-auto" type="checkbox" role="switch"></label>
+      <p id="invite-note">Referee invitations reveal the active secret word. Share only with trusted referees.</p>
+      </section><section class="spec-device-panel" aria-label="Settings and devices"><div class="spec-authority"><p id="scoring-mode-note" role="status">Clue giver controls scoring.</p><button id="restore-player-control" class="spec-secondary" type="button" hidden>Restore player control</button></div>
+      <label class="spectator-toggle-row auto-row"><span><strong>Automatically accept requests</strong><small>Anyone with a valid invitation can join in its assigned mode without approval.</small></span><input id="spectator-auto" type="checkbox" role="switch"></label>
+      <label class="spectator-toggle-row auto-row"><span><strong>Lock new connections</strong><small>Only previously approved devices can reconnect. New devices cannot join.</small></span><input id="spectator-lock" type="checkbox" role="switch"></label>
+      <p id="admission-note" role="status">New devices require host approval.</p><div class="spec-management"><div class="spec-management-heading"><strong>Connected devices</strong><button id="spectator-rotate" class="spec-secondary" type="button">Renew links</button></div><p>Renewing links revokes all old invitations and disconnects spectators.</p><ul id="spectator-devices" aria-label="Connected spectators" tabindex="0"></ul></div></section></div>
     </dialog>
     <dialog id="spectator-approval" class="app-dialog spectator-dialog" aria-labelledby="approval-title">
-      <div class="approval-icon"><i class="fa-solid fa-user-check"></i></div><h2 id="approval-title" class="font-show">Spectator request</h2><p>A device wants to watch the game and see secret passwords. Allow this trusted spectator?</p>
+      <div class="approval-icon"><i class="fa-solid fa-user-check"></i></div><h2 id="approval-title" class="font-show">Spectator request</h2><p id="approval-description">A device wants to watch the game.</p>
       <label class="spectator-toggle-row auto-row"><span><strong>Automatically accept future requests</strong><small>Applies to this room only.</small></span><input id="approval-auto" type="checkbox" role="switch"></label>
       <div class="approval-actions"><button id="spectator-deny" type="button" class="spec-secondary"><i class="fa-solid fa-xmark"></i> Decline</button><button id="spectator-allow" type="button" class="spec-primary"><i class="fa-solid fa-check"></i> Allow</button></div>
     </dialog>
+    <div id="app-toasts" popover="manual" role="status" aria-live="polite" aria-atomic="false"></div>
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/preferences.js"></script>
 </body>

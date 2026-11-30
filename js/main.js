@@ -10,3 +10,5 @@ import "./connection.js";
 import "./spectator.js";
 
 import "./pwa.js";
+
+import "./experience.js";

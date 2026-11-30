@@ -1,0 +1,53 @@
+/* Compact setup trigger and a dedicated dialog; do not expand the team grid. */
+.gameplay-options-trigger{display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-height:46px;padding:7px 10px;background:#fff;border:1px solid #dce3ef;border-radius:12px;color:#19243a;flex-shrink:0;margin:0 0 10px;}
+.gameplay-options-trigger>i{color:#0f766e;flex:none}.gameplay-options-trigger>span{flex:1;min-width:0}.gameplay-options-trigger strong{display:block;font-size:13px;font-weight:800}.gameplay-options-trigger small{display:block;color:#64748b;font-size:11px;line-height:1.25;overflow-wrap:anywhere;}.gameplay-options-trigger:hover{background:#e6f4f2;}
+.gameplay-options-dialog{margin:auto;border:1px solid #d4ddea;box-sizing:border-box;}.gameplay-options-dialog::backdrop{background:#0f172ab0;backdrop-filter:blur(4px)}
+.gameplay-options-dialog[open]{width:min(480px,calc(100% - 24px));gap:12px;}
+.gameplay-options-form{display:flex;flex-direction:column;min-height:0;gap:12px;}.gameplay-options-fields{display:flex;flex-direction:column;gap:7px;min-height:0;padding:2px 5px 5px 2px;scrollbar-gutter:stable;}
+.gameplay-options-fields label{font-size:13px;font-weight:800;color:#334155;}.gameplay-options-fields select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;background:white;border-radius:10px;font-size:14px;font-weight:700;color:#19243a;min-height:42px;}
+.gameplay-options-fields>label:not(:first-child){margin-top:4px;}.gameplay-options-fields select:focus-visible,.gameplay-options-trigger:focus-visible{outline:2px solid #0f766e;outline-offset:2px;}
+#tournament-options:not([hidden]){display:grid;gap:8px;background:#f1f5f9;border:1px solid #dce3ef;padding:10px;border-radius:10px;}#tournament-options[hidden]{display:none!important;}
+.rotation-option{display:flex;align-items:center;gap:8px;}.rotation-option input{width:18px;height:18px;flex:none;accent-color:#0f766e;}
+.options-help,.pool-note{font-size:12px;line-height:1.45;color:#475569;}.pool-note{background:#e6f4f2;color:#115e59;border-radius:10px;padding:9px 10px;font-weight:600;}
+.options-apply{width:100%;flex-shrink:0;}.round-scores{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px;font-size:11px;line-height:1.2;color:#475569;}.round-scores span{padding:4px 6px;background:#e2e8f0;border-radius:5px;white-space:nowrap;}.round-scores strong{font-weight:800;}
+#leaderboard-actions>[hidden]{display:none!important;}#leaderboard-actions.interim{grid-template-columns:repeat(2,minmax(0,1fr))!important;}#next-tournament-round-btn{min-height:44px;}
+#screen-roll #ready-action-area:has(#reroll-roles-btn.hidden)>div:last-child{grid-template-columns:1fr!important;}#screen-roll #ready-action-area:has(#reroll-roles-btn.hidden) #start-round-btn{grid-column:1/-1!important;}
+#active-word-display.long-password{font-size:clamp(23px,4vw,65px)!important;line-height:1.08;overflow-wrap:normal;word-break:normal;hyphens:none;}#screen-spectator #word.long-password{font-size:clamp(22px,4vw,56px);line-height:1.1;overflow-wrap:anywhere;}
+#turn-word-list>div>div:first-child{min-width:0;}#turn-word-list>div>div:first-child>span:last-child{overflow-wrap:anywhere;}
+@media(max-width:700px){#active-word-display.long-password{font-size:clamp(22px,6vw,44px)!important;overflow-wrap:anywhere;}#screen-spectator #word.long-password{font-size:clamp(22px,6vw,42px);}#roll-team-progress{max-width:100%;white-space:normal;font-size:10px;}}
+@media(min-width:901px){#screen-setup .settings-pane>div:has(#timer-options){gap:8px!important;margin-bottom:8px!important;padding:8px!important;}#screen-setup .settings-pane .time-opt,#screen-setup .settings-pane .mode-opt{padding-block:7px!important;}#screen-setup .gameplay-options-trigger{margin-bottom:8px;}}
+@media(max-height:480px){.gameplay-options-dialog[open]{padding:12px;gap:8px;}.gameplay-options-dialog .settings-heading h2{font-size:21px;}.gameplay-options-form{gap:8px;}}
+.gameplay-options-dialog .settings-heading{padding:0!important;min-height:44px;flex-shrink:0;}.gameplay-options-dialog .settings-heading h2{font-size:clamp(21px,4vw,26px)!important;line-height:1.15!important;margin:0!important;}
+.hud-match-labels{display:flex;flex-wrap:wrap;align-items:center;min-width:0;gap:4px 6px;}.hud-match-labels #hud-team-badge{max-width:100%;}.hud-match-labels #hud-match-round{font-size:10px;font-weight:800;white-space:nowrap;background:#e6f4f2;color:#115e59;border:1px solid #c1e2df;border-radius:6px;padding:3px 6px;}.hud-match-labels #hud-match-round[hidden]{display:none!important;}
+
+/* Inset focus rings and locally styled dropdown lists stay inside the dialog. */
+.gameplay-options-dialog{overflow:hidden!important;}
+.gameplay-options-fields{padding:4px 8px 6px 4px;}
+.gameplay-select{position:relative;min-width:0;flex-shrink:0;}
+.gameplay-select [hidden]{display:none!important;}
+.gameplay-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:9px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:700;text-align:left;color:#19243a;}
+.gameplay-select-trigger i{color:#0f766e;flex:none;font-size:12px;}
+.gameplay-select-trigger[aria-expanded=true]{border-color:#0f766e;background:#f0fdfa;}
+.gameplay-select-trigger[aria-expanded=true] i{transform:rotate(180deg);}
+.gameplay-select-trigger:focus-visible,.gameplay-select-option:focus-visible,.gameplay-options-fields input:focus-visible{outline:2px solid #0f766e;outline-offset:-3px;}
+.gameplay-select-list{display:grid;gap:3px;margin-top:5px;padding:5px;border:1px solid #c1e2df;border-radius:11px;background:#f8fafc;max-height:180px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+.gameplay-select-option{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;width:100%;padding:9px 10px;border-radius:7px;color:#334155;font-size:13px;font-weight:700;min-height:36px;}
+.gameplay-select-option:hover,.gameplay-select-option[aria-pressed=true]{background:#e6f4f2;color:#115e59;}
+.gameplay-select-option i{visibility:hidden;}.gameplay-select-option[aria-pressed=true] i{visibility:visible;}
+#screen-leaderboard #leaderboard-actions.interim .return-home-btn{grid-column:1;grid-row:1;}
+#screen-leaderboard #leaderboard-actions.interim #next-tournament-round-btn{grid-column:2;grid-row:1;}
+#letter-rack button:disabled{cursor:default;opacity:1;}
+.gameplay-select select[hidden]{display:none!important;}
+.gameplay-options-dialog .settings-heading button:focus-visible{outline-offset:-3px;}
+
+/* v1.3.2: overlay menus do not participate in the form's layout. */
+.gameplay-select{position:static;}
+.gameplay-select-list{position:absolute;z-index:5;margin:0;overflow-x:hidden;box-sizing:border-box;box-shadow:0 8px 20px #19243a26;scrollbar-width:thin;scrollbar-color:auto;scrollbar-width:auto;scrollbar-gutter:stable;padding:5px 7px 5px 5px;}
+.gameplay-select-list::-webkit-scrollbar{width:6px;}
+.gameplay-select-list::-webkit-scrollbar-track{background:transparent;margin-block:7px;}
+.gameplay-select-list::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:10px;border:1px solid #f8fafc;}
+.gameplay-select-list::-webkit-scrollbar-thumb:hover{background:#64748b;}
+#gameplay-options-cancel{width:48px;height:48px;flex:0 0 48px;background:#e8eef5;border:1px solid #cbd5e1;color:#19243a;font-size:21px;border-radius:12px;}
+@media(max-width:600px){#gameplay-options-cancel{width:44px;height:44px;flex-basis:44px;}}
+
+@supports not selector(::-webkit-scrollbar){.gameplay-select-list{scrollbar-width:thin;scrollbar-color:#94a3b8 transparent;}}
